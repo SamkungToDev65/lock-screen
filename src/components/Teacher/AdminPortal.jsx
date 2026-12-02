@@ -1,22 +1,13 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Box,
   Container,
   Typography,
   Tabs,
   Tab,
-  Card,
-  CardContent,
   Button,
   IconButton,
   Chip,
-  Table,
-  TableHead,
-  TableBody,
-  TableRow,
-  TableCell,
-  TableContainer,
-  Paper,
   Dialog,
   DialogTitle,
   DialogContent,
@@ -29,9 +20,9 @@ import {
   FormControl,
   InputLabel,
   Stack,
-  Divider,
-  Skeleton,
-  Avatar,
+  Switch,
+  FormControlLabel,
+  Snackbar,
 } from '@mui/material';
 import {
   LayoutDashboard,
@@ -41,25 +32,8 @@ import {
   Database,
   PlusCircle,
   Edit,
-  Trash2,
-  RotateCcw,
-  CheckCircle,
-  CheckCircle2,
-  QrCode,
-  Tv,
-  ExternalLink,
-  Search,
-  Download,
-  AlertTriangle,
-  KeyRound,
   RefreshCw,
-  Sliders,
-  Send,
-  Eye,
-  Clock,
-  Activity,
-  ChevronLeft,
-  ChevronRight,
+  FileText,
 } from 'lucide-react';
 import {
   listRooms,
@@ -69,10 +43,13 @@ import {
   resetStudentViolations,
   forceSubmitStudent,
   clearAuditLogs,
-  getGasUrl,
-  setGasUrl,
-  testGasConnection,
 } from '../../services/api';
+import GoogleFormSetupDialog from './GoogleFormSetupDialog';
+import { isGoogleFormUrl } from '../../utils/googleForm';
+import RoomsTab from './RoomsTab';
+import StudentsTab from './StudentsTab';
+import AuditLogsTab from './AuditLogsTab';
+import ApiSettingsTab from './ApiSettingsTab';
 
 export default function AdminPortal({
   initialTab = 0,
@@ -92,8 +69,6 @@ export default function AdminPortal({
   const [allStudents, setAllStudents] = useState([]);
   const [allLogs, setAllLogs] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [selectedRoomFilter, setSelectedRoomFilter] = useState('ALL');
 
   // Edit Room Dialog
   const [editDialogOpen, setEditDialogOpen] = useState(false);
@@ -104,12 +79,28 @@ export default function AdminPortal({
     exitPin: '',
     maxViolations: 3,
     status: 'ACTIVE',
+    formAutoUnlock: false,
   });
+  const [editError, setEditError] = useState('');
 
-  // Google Apps Script state
-  const [gasUrlInput, setGasUrlInput] = useState(getGasUrl());
-  const [gasTestStatus, setGasTestStatus] = useState({ type: '', message: '' });
-  const [gasTesting, setGasTesting] = useState(false);
+  // Google Form integration dialog
+  const [formSetupRoom, setFormSetupRoom] = useState(null);
+  const handleFormRoomUpdated = (updated) => {
+    setRooms((prev) => prev.map((r) => (r.roomCode === updated.roomCode ? { ...r, ...updated } : r)));
+    setFormSetupRoom(updated);
+  };
+
+  // Result toast: saved / queued while offline / failed
+  const [toast, setToast] = useState(null);
+  const notify = (res, okText) => {
+    if (res?.queued) {
+      setToast({ severity: 'warning', text: 'ไม่มีอินเทอร์เน็ต: ยังไม่ได้บันทึกลงเซิร์ฟเวอร์ ระบบจะส่งให้อัตโนมัติเมื่อกลับมาออนไลน์' });
+    } else if (res?.success) {
+      setToast({ severity: 'success', text: okText });
+    } else {
+      setToast({ severity: 'error', text: res?.error || 'ดำเนินการไม่สำเร็จ' });
+    }
+  };
 
   const refreshAllData = async () => {
     setLoading(true);
@@ -142,22 +133,31 @@ export default function AdminPortal({
       exitPin: room.exitPin || '',
       maxViolations: room.maxViolations || 3,
       status: room.status || 'ACTIVE',
+      formAutoUnlock: Boolean(room.formAutoUnlock),
     });
+    setEditError('');
     setEditDialogOpen(true);
   };
 
   const handleSaveEditRoom = async () => {
     if (!editingRoom) return;
+    if (!editFormData.exitPin.trim() || editFormData.exitPin.trim().length < 4) {
+      setEditError('รหัส Exit PIN ต้องมีอย่างน้อย 4 หลัก');
+      return;
+    }
     const res = await updateRoom(editingRoom.roomCode, editFormData);
     if (res.success) {
       setEditDialogOpen(false);
+      notify(res, 'บันทึกการแก้ไขห้องสอบแล้ว');
       refreshAllData();
+    } else {
+      setEditError(res.error || 'บันทึกไม่สำเร็จ');
     }
   };
 
   const handleDeleteRoom = async (roomCode) => {
     if (window.confirm(`คุณแน่ใจหรือไม่ว่าต้องการลบห้องสอบ "${roomCode}"?`)) {
-      await deleteRoom(roomCode);
+      notify(await deleteRoom(roomCode), `ลบห้องสอบ ${roomCode} แล้ว`);
       refreshAllData();
     }
   };
@@ -165,84 +165,24 @@ export default function AdminPortal({
   // Student Actions
   const handleResetStudent = async (roomCode, studentId) => {
     if (window.confirm(`รีเซ็ตสถานะและล้างจำนวนครั้งที่เตือนของนักศึกษา ${studentId}?`)) {
-      await resetStudentViolations(roomCode, studentId);
+      notify(await resetStudentViolations(roomCode, studentId), `ล้างการเตือนของ ${studentId} แล้ว`);
       refreshAllData();
     }
   };
 
   const handleForceSubmit = async (roomCode, studentId) => {
     if (window.confirm(`คุณต้องการบังคับส่งข้อสอบแทนนักศึกษา ${studentId} หรือไม่?`)) {
-      await forceSubmitStudent(roomCode, studentId);
+      notify(await forceSubmitStudent(roomCode, studentId), `ส่งข้อสอบแทน ${studentId} แล้ว`);
       refreshAllData();
     }
   };
 
   const handleClearLogs = async () => {
     if (window.confirm('คุณต้องการล้างประวัติ Audit Logs ทั้งหมดหรือไม่?')) {
-      await clearAuditLogs();
+      notify(await clearAuditLogs(), 'ล้างบันทึกเหตุการณ์แล้ว');
       refreshAllData();
     }
   };
-
-  const handleTestGas = async () => {
-    setGasTesting(true);
-    setGasTestStatus({ type: 'info', message: 'กำลังทดสอบเชื่อมต่อไปยังเซิร์ฟเวอร์...' });
-    try {
-      await testGasConnection(gasUrlInput);
-      setGasTestStatus({ type: 'success', message: 'เชื่อมต่อสำเร็จ! API ตอบรับปกติ พร้อมบันทึกข้อมูลเรียบร้อย' });
-      setGasUrl(gasUrlInput);
-    } catch (err) {
-      setGasTestStatus({ type: 'error', message: err.message || 'เชื่อมต่อไม่สำเร็จ' });
-    } finally {
-      setGasTesting(false);
-    }
-  };
-
-  // Pagination State for Students (Tab 1)
-  const [studentPageSize, setStudentPageSize] = useState(25);
-  const [studentPage, setStudentPage] = useState(1);
-
-  // Pagination State for Audit Logs (Tab 2)
-  const [logPageSize, setLogPageSize] = useState(25);
-  const [logPage, setLogPage] = useState(1);
-
-  const filteredStudents = useMemo(() => {
-    return allStudents.filter((s) => {
-      const matchRoom = selectedRoomFilter === 'ALL' || s.roomCode.toUpperCase() === selectedRoomFilter.toUpperCase();
-      const matchQuery =
-        (s.studentName || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
-        (s.studentId || '').toLowerCase().includes(searchQuery.toLowerCase());
-      return matchRoom && matchQuery;
-    });
-  }, [allStudents, selectedRoomFilter, searchQuery]);
-
-  // Reset student page when filter or search changes
-  useEffect(() => {
-    setStudentPage(1);
-  }, [selectedRoomFilter, searchQuery, studentPageSize]);
-
-  const totalFilteredStudents = filteredStudents.length;
-  const isAllStudents = studentPageSize === 'ALL';
-  const studentLimit = isAllStudents ? totalFilteredStudents : Number(studentPageSize);
-  const totalStudentPages = isAllStudents ? 1 : Math.max(1, Math.ceil(totalFilteredStudents / studentLimit));
-
-  const paginatedStudents = useMemo(() => {
-    if (isAllStudents) return filteredStudents;
-    const start = (studentPage - 1) * studentLimit;
-    return filteredStudents.slice(start, start + studentLimit);
-  }, [filteredStudents, studentPage, studentLimit, isAllStudents]);
-
-  // Pagination for logs
-  const totalLogs = allLogs.length;
-  const isAllLogs = logPageSize === 'ALL';
-  const logLimit = isAllLogs ? totalLogs : Number(logPageSize);
-  const totalLogPages = isAllLogs ? 1 : Math.max(1, Math.ceil(totalLogs / logLimit));
-
-  const paginatedLogs = useMemo(() => {
-    if (isAllLogs) return allLogs;
-    const start = (logPage - 1) * logLimit;
-    return allLogs.slice(start, start + logLimit);
-  }, [allLogs, logPage, logLimit, isAllLogs]);
 
   return (
     <Container maxWidth="xl" sx={{ py: { xs: 2.5, md: 4 }, px: { xs: 2, sm: 3 } }}>
@@ -331,963 +271,39 @@ export default function AdminPortal({
 
       {/* TAB 0: ROOMS MANAGEMENT */}
       {tabIndex === 0 && (
-        <Stack spacing={3}>
-          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 1.5 }}>
-            <Typography variant="h6" sx={{ fontWeight: 700, fontSize: { xs: '1rem', sm: '1.25rem' } }}>
-              รายการห้องสอบทั้งหมดในระบบ ({rooms.length} ห้อง)
-            </Typography>
-            <Button
-              variant="contained"
-              size="small"
-              onClick={onOpenCreateRoom}
-              startIcon={<PlusCircle className="w-4 h-4" />}
-            >
-              เพิ่มห้องสอบ
-            </Button>
-          </Box>
-
-          {/* DESKTOP TABLE VIEW */}
-          <Box sx={{ display: { xs: 'none', md: 'block' } }}>
-            <TableContainer component={Paper} elevation={1} sx={{ borderRadius: 3, border: '1px solid #e2e8f0' }}>
-              <Table>
-                <TableHead sx={{ backgroundColor: '#f8fafc' }}>
-                  <TableRow>
-                    <TableCell sx={{ fontWeight: 700 }}>รหัสห้องสอบ</TableCell>
-                    <TableCell sx={{ fontWeight: 700 }}>ชื่อการสอบ / วิชา</TableCell>
-                    <TableCell sx={{ fontWeight: 700 }}>Exit PIN (รหัสปลดล็อก)</TableCell>
-                    <TableCell sx={{ fontWeight: 700 }}>เกณฑ์เตือน</TableCell>
-                    <TableCell sx={{ fontWeight: 700 }}>สถานะ</TableCell>
-                    <TableCell sx={{ fontWeight: 700 }}>สร้างเมื่อ</TableCell>
-                    <TableCell sx={{ fontWeight: 700, textAlign: 'center' }}>เครื่องมือจัดการ</TableCell>
-                  </TableRow>
-                </TableHead>
-                <TableBody>
-                  {loading && rooms.length === 0 ? (
-                    [...Array(4)].map((_, idx) => (
-                      <TableRow key={`skeleton-room-${idx}`}>
-                        <TableCell><Skeleton variant="text" width={80} height={26} sx={{ borderRadius: 1 }} /></TableCell>
-                        <TableCell>
-                          <Skeleton variant="text" width={180} height={22} sx={{ borderRadius: 1 }} />
-                          <Skeleton variant="text" width={110} height={16} sx={{ borderRadius: 1 }} />
-                        </TableCell>
-                        <TableCell><Skeleton variant="rounded" width={55} height={24} sx={{ borderRadius: 2 }} /></TableCell>
-                        <TableCell><Skeleton variant="text" width={50} height={20} sx={{ borderRadius: 1 }} /></TableCell>
-                        <TableCell><Skeleton variant="rounded" width={65} height={24} sx={{ borderRadius: 2 }} /></TableCell>
-                        <TableCell><Skeleton variant="text" width={100} height={20} sx={{ borderRadius: 1 }} /></TableCell>
-                        <TableCell sx={{ textAlign: 'center' }}>
-                          <Stack direction="row" spacing={1} justifyContent="center">
-                            <Skeleton variant="circular" width={28} height={28} />
-                            <Skeleton variant="circular" width={28} height={28} />
-                            <Skeleton variant="circular" width={28} height={28} />
-                          </Stack>
-                        </TableCell>
-                      </TableRow>
-                    ))
-                  ) : rooms.length === 0 ? (
-                    <TableRow>
-                      <TableCell colSpan={7} sx={{ textAlign: 'center', py: 6, color: 'text.secondary' }}>
-                        ยังไม่มีห้องสอบในระบบ คลิก "เพิ่มห้องสอบ" เพื่อเริ่มต้น
-                      </TableCell>
-                    </TableRow>
-                  ) : (
-                    rooms.map((r) => (
-                      <TableRow key={r.roomCode} hover>
-                        <TableCell sx={{ fontFamily: 'monospace', fontWeight: 800, color: 'primary.main', fontSize: '0.95rem' }}>
-                          {r.roomCode}
-                        </TableCell>
-                        <TableCell>
-                          <Typography variant="body2" sx={{ fontWeight: 700, color: 'text.primary' }}>
-                            {r.title}
-                          </Typography>
-                          <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', maxWidth: 300, truncate: true }}>
-                            URL: {r.examUrl || 'ยังไม่ได้ระบุ'}
-                          </Typography>
-                        </TableCell>
-                        <TableCell>
-                          <Chip
-                            label={r.exitPin}
-                            size="small"
-                            sx={{
-                              fontFamily: 'monospace',
-                              fontWeight: 800,
-                              letterSpacing: 1.5,
-                              backgroundColor: '#fef3c7',
-                              color: '#92400e',
-                              border: '1px solid #fde68a',
-                            }}
-                          />
-                        </TableCell>
-                        <TableCell sx={{ fontWeight: 600 }}>
-                          {r.maxViolations || 3} ครั้ง
-                        </TableCell>
-                        <TableCell>
-                          <Chip
-                            label={r.status === 'ACTIVE' ? 'เปิดรับข้อสอบ' : r.status === 'PAUSED' ? 'พักชั่วคราว' : 'ปิดแล้ว'}
-                            size="small"
-                            color={r.status === 'ACTIVE' ? 'success' : 'default'}
-                            sx={{ fontWeight: 700 }}
-                          />
-                        </TableCell>
-                        <TableCell sx={{ fontSize: '0.75rem', color: 'text.secondary', fontFamily: 'monospace' }}>
-                          {r.createdAt || '-'}
-                        </TableCell>
-                        <TableCell sx={{ textAlign: 'center' }}>
-                          <Stack direction="row" spacing={0.5} justifyContent="center">
-                            <Tooltip title="เปิด QR Code หน้าห้อง" arrow>
-                              <IconButton size="small" color="primary" onClick={() => onOpenQR(r)}>
-                                <QrCode className="w-4 h-4" />
-                              </IconButton>
-                            </Tooltip>
-                            <Tooltip title="ฉายโปรเจกเตอร์" arrow>
-                              <IconButton size="small" color="secondary" onClick={() => onOpenProjector(r)}>
-                                <Tv className="w-4 h-4" />
-                              </IconButton>
-                            </Tooltip>
-                            <Tooltip title="แก้ไขการตั้งค่าห้องสอบ" arrow>
-                              <IconButton size="small" color="info" onClick={() => handleStartEditRoom(r)}>
-                                <Edit className="w-4 h-4" />
-                              </IconButton>
-                            </Tooltip>
-                            <Tooltip title="ลบห้องสอบนี้" arrow>
-                              <IconButton size="small" color="error" onClick={() => handleDeleteRoom(r.roomCode)}>
-                                <Trash2 className="w-4 h-4" />
-                              </IconButton>
-                            </Tooltip>
-                          </Stack>
-                        </TableCell>
-                      </TableRow>
-                    ))
-                  )}
-                </TableBody>
-              </Table>
-            </TableContainer>
-          </Box>
-
-          {/* MOBILE / TABLET CARD VIEW */}
-          <Box sx={{ display: { xs: 'block', md: 'none' } }}>
-            {loading && rooms.length === 0 ? (
-              <Stack spacing={2}>
-                {[...Array(3)].map((_, idx) => (
-                  <Paper key={idx} variant="outlined" sx={{ p: 2, borderRadius: 3 }}>
-                    <Skeleton variant="text" width="50%" height={26} />
-                    <Skeleton variant="text" width="80%" height={20} />
-                    <Skeleton variant="rectangular" height={36} sx={{ mt: 1.5, borderRadius: 2 }} />
-                  </Paper>
-                ))}
-              </Stack>
-            ) : rooms.length === 0 ? (
-              <Paper variant="outlined" sx={{ p: 4, textAlign: 'center', borderRadius: 3, color: 'text.secondary' }}>
-                <DoorOpen className="w-10 h-10 text-slate-300 mx-auto mb-2" />
-                <Typography variant="body2" sx={{ fontWeight: 700 }}>
-                  ยังไม่มีห้องสอบในระบบ
-                </Typography>
-                <Button
-                  variant="contained"
-                  size="small"
-                  onClick={onOpenCreateRoom}
-                  startIcon={<PlusCircle className="w-4 h-4" />}
-                  sx={{ mt: 2 }}
-                >
-                  สร้างห้องสอบห้องแรก
-                </Button>
-              </Paper>
-            ) : (
-              <Stack spacing={2}>
-                {rooms.map((r) => (
-                  <Paper
-                    key={r.roomCode}
-                    variant="outlined"
-                    sx={{
-                      p: 2,
-                      borderRadius: 3,
-                      backgroundColor: '#ffffff',
-                      borderColor: '#e2e8f0',
-                      boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
-                    }}
-                  >
-                    <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1 }}>
-                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                        <Typography sx={{ fontFamily: 'monospace', fontWeight: 800, color: 'primary.main', fontSize: '1.05rem' }}>
-                          {r.roomCode}
-                        </Typography>
-                        <Chip
-                          label={r.status === 'ACTIVE' ? 'เปิดรับข้อสอบ' : r.status === 'PAUSED' ? 'พักชั่วคราว' : 'ปิดแล้ว'}
-                          size="small"
-                          color={r.status === 'ACTIVE' ? 'success' : 'default'}
-                          sx={{ fontWeight: 700, fontSize: '0.72rem' }}
-                        />
-                      </Box>
-                      <Chip
-                        icon={<KeyRound className="w-3 h-3" />}
-                        label={`PIN: ${r.exitPin}`}
-                        size="small"
-                        sx={{
-                          fontFamily: 'monospace',
-                          fontWeight: 800,
-                          backgroundColor: '#fef3c7',
-                          color: '#92400e',
-                          border: '1px solid #fde68a',
-                          fontSize: '0.75rem',
-                        }}
-                      />
-                    </Box>
-
-                    <Typography variant="subtitle1" sx={{ fontWeight: 700, color: 'text.primary', mb: 0.5 }}>
-                      {r.title}
-                    </Typography>
-
-                    {r.examUrl && (
-                      <Typography
-                        variant="caption"
-                        sx={{
-                          color: 'text.secondary',
-                          display: 'block',
-                          mb: 1.5,
-                          wordBreak: 'break-all',
-                          backgroundColor: '#f8fafc',
-                          p: 1,
-                          borderRadius: 1.5,
-                          border: '1px solid #f1f5f9',
-                        }}
-                      >
-                        <ExternalLink className="w-3 h-3 inline mr-1 text-slate-400" />
-                        {r.examUrl}
-                      </Typography>
-                    )}
-
-                    <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.75rem', color: 'text.secondary', mb: 1.5 }}>
-                      <span>เกณฑ์เตือน: <strong>{r.maxViolations || 3} ครั้ง</strong></span>
-                      <span>สร้างเมื่อ: <strong>{r.createdAt ? r.createdAt.substring(0, 10) : '-'}</strong></span>
-                    </Box>
-
-                    <Divider sx={{ mb: 1.5 }} />
-
-                    <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 1 }}>
-                      <Button
-                        size="small"
-                        variant="outlined"
-                        color="primary"
-                        onClick={() => onOpenQR(r)}
-                        startIcon={<QrCode className="w-3.5 h-3.5" />}
-                        sx={{ fontSize: '0.75rem', fontWeight: 700, py: 0.7 }}
-                      >
-                        QR
-                      </Button>
-                      <Button
-                        size="small"
-                        variant="outlined"
-                        color="secondary"
-                        onClick={() => onOpenProjector(r)}
-                        startIcon={<Tv className="w-3.5 h-3.5" />}
-                        sx={{ fontSize: '0.75rem', fontWeight: 700, py: 0.7 }}
-                      >
-                        ฉายจอ
-                      </Button>
-                      <Button
-                        size="small"
-                        variant="outlined"
-                        color="info"
-                        onClick={() => handleStartEditRoom(r)}
-                        startIcon={<Edit className="w-3.5 h-3.5" />}
-                        sx={{ fontSize: '0.75rem', fontWeight: 700, py: 0.7 }}
-                      >
-                        แก้ไข
-                      </Button>
-                      <Button
-                        size="small"
-                        variant="outlined"
-                        color="error"
-                        onClick={() => handleDeleteRoom(r.roomCode)}
-                        startIcon={<Trash2 className="w-3.5 h-3.5" />}
-                        sx={{ fontSize: '0.75rem', fontWeight: 700, py: 0.7 }}
-                      >
-                        ลบ
-                      </Button>
-                    </Box>
-                  </Paper>
-                ))}
-              </Stack>
-            )}
-          </Box>
-        </Stack>
+        <RoomsTab
+          rooms={rooms}
+          loading={loading}
+          onOpenCreateRoom={onOpenCreateRoom}
+          onOpenQR={onOpenQR}
+          onOpenProjector={onOpenProjector}
+          onEdit={handleStartEditRoom}
+          onDelete={handleDeleteRoom}
+          onFormSetup={setFormSetupRoom}
+        />
       )}
+
       {/* TAB 1: STUDENT SESSIONS & CONTROLS */}
       {tabIndex === 1 && (
-        <Stack spacing={3}>
-          <Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, gap: 2, alignItems: { xs: 'stretch', sm: 'center' }, justifyContent: 'space-between' }}>
-            <Typography variant="h6" sx={{ fontWeight: 700, fontSize: { xs: '1rem', sm: '1.25rem' } }}>
-              ควบคุมและติดตามเซสชันนักศึกษา ({filteredStudents.length} คน)
-            </Typography>
-
-            <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} alignItems="center" sx={{ width: { xs: '100%', sm: 'auto' } }}>
-              {/* Room Filter */}
-              <Select
-                size="small"
-                value={selectedRoomFilter}
-                onChange={(e) => setSelectedRoomFilter(e.target.value)}
-                sx={{ minWidth: 160, width: { xs: '100%', sm: 'auto' }, fontSize: '0.85rem', fontWeight: 600 }}
-              >
-                <MenuItem value="ALL">ห้องสอบทั้งหมด</MenuItem>
-                {rooms.map((r) => (
-                  <MenuItem key={r.roomCode} value={r.roomCode}>
-                    {r.roomCode} - {r.title}
-                  </MenuItem>
-                ))}
-              </Select>
-
-              {/* Search */}
-              <TextField
-                size="small"
-                placeholder="ค้นหารหัส หรือ ชื่อ..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                InputProps={{
-                  startAdornment: <Search className="w-4 h-4 text-slate-400 mr-1" />,
-                }}
-                sx={{ width: { xs: '100%', sm: 220 } }}
-              />
-            </Stack>
-          </Box>
-
-          {/* DESKTOP TABLE VIEW */}
-          <Box sx={{ display: { xs: 'none', md: 'block' } }}>
-            <TableContainer component={Paper} elevation={1} sx={{ borderRadius: 3, border: '1px solid #e2e8f0' }}>
-              <Table>
-                <TableHead sx={{ backgroundColor: '#f8fafc' }}>
-                  <TableRow>
-                    <TableCell sx={{ fontWeight: 700 }}>ห้องสอบ</TableCell>
-                    <TableCell sx={{ fontWeight: 700 }}>รหัสนักศึกษา</TableCell>
-                    <TableCell sx={{ fontWeight: 700 }}>ชื่อ - นามสกุล</TableCell>
-                    <TableCell sx={{ fontWeight: 700 }}>สถานะ</TableCell>
-                    <TableCell sx={{ fontWeight: 700, textAlign: 'center' }}>หลุดจอ (ครั้ง)</TableCell>
-                    <TableCell sx={{ fontWeight: 700 }}>เข้าสอบเมื่อ</TableCell>
-                    <TableCell sx={{ fontWeight: 700, textAlign: 'center' }}>คำสั่งควบคุม (Teacher Actions)</TableCell>
-                  </TableRow>
-                </TableHead>
-                <TableBody>
-                  {loading && allStudents.length === 0 ? (
-                    [...Array(5)].map((_, idx) => (
-                      <TableRow key={`skeleton-student-tab-${idx}`}>
-                        <TableCell><Skeleton variant="rounded" width={70} height={24} sx={{ borderRadius: 1.5 }} /></TableCell>
-                        <TableCell><Skeleton variant="text" width={85} height={24} sx={{ borderRadius: 1 }} /></TableCell>
-                        <TableCell><Skeleton variant="text" width={140} height={24} sx={{ borderRadius: 1 }} /></TableCell>
-                        <TableCell><Skeleton variant="rounded" width={80} height={24} sx={{ borderRadius: 2 }} /></TableCell>
-                        <TableCell sx={{ textAlign: 'center' }}><Skeleton variant="rounded" width={36} height={22} sx={{ borderRadius: 2, mx: 'auto' }} /></TableCell>
-                        <TableCell><Skeleton variant="text" width={90} height={20} sx={{ borderRadius: 1 }} /></TableCell>
-                        <TableCell sx={{ textAlign: 'center' }}>
-                          <Stack direction="row" spacing={1} justifyContent="center">
-                            <Skeleton variant="rounded" width={80} height={28} sx={{ borderRadius: 1.5 }} />
-                            <Skeleton variant="rounded" width={80} height={28} sx={{ borderRadius: 1.5 }} />
-                          </Stack>
-                        </TableCell>
-                      </TableRow>
-                    ))
-                  ) : filteredStudents.length === 0 ? (
-                    <TableRow>
-                      <TableCell colSpan={7} sx={{ textAlign: 'center', py: 6, color: 'text.secondary' }}>
-                        ไม่พบข้อมูลนักศึกษาตามเงื่อนไขที่เลือก
-                      </TableCell>
-                    </TableRow>
-                  ) : (
-                    paginatedStudents.map((s) => (
-                      <TableRow key={s.studentId + s.roomCode} hover>
-                        <TableCell sx={{ fontFamily: 'monospace', fontWeight: 700 }}>
-                          {s.roomCode}
-                        </TableCell>
-                        <TableCell sx={{ fontFamily: 'monospace', fontWeight: 800, color: 'text.primary' }}>
-                          {s.studentId}
-                        </TableCell>
-                        <TableCell sx={{ fontWeight: 600 }}>
-                          {s.studentName}
-                        </TableCell>
-                        <TableCell>
-                          <Chip
-                            label={
-                              s.status === 'ACTIVE'
-                                ? 'ปกติ (ในจอ)'
-                                : s.status === 'LEFT_FULLSCREEN'
-                                ? 'หลุด Fullscreen!'
-                                : s.status === 'TAB_SWITCH' || s.status === 'BLUR'
-                                ? 'สลับแท็บ / ยุบจอ!'
-                                : s.status === 'SUBMITTED'
-                                ? 'ส่งข้อสอบแล้ว'
-                                : s.status
-                            }
-                            size="small"
-                            color={
-                              s.status === 'ACTIVE'
-                                ? 'success'
-                                : s.status === 'SUBMITTED'
-                                ? 'primary'
-                                : 'error'
-                            }
-                            sx={{ fontWeight: 700 }}
-                          />
-                        </TableCell>
-                        <TableCell sx={{ textAlign: 'center' }}>
-                          {s.violations > 0 ? (
-                            <Chip
-                              label={`${s.violations} ครั้ง`}
-                              size="small"
-                              color="error"
-                              variant="outlined"
-                              sx={{ fontWeight: 800, fontFamily: 'monospace' }}
-                            />
-                          ) : (
-                            <span className="text-slate-400 font-mono text-xs">0</span>
-                          )}
-                        </TableCell>
-                        <TableCell sx={{ fontSize: '0.75rem', fontFamily: 'monospace', color: 'text.secondary' }}>
-                          {s.joinedAt || '-'}
-                        </TableCell>
-                        <TableCell sx={{ textAlign: 'center' }}>
-                          <Stack direction="row" spacing={1} justifyContent="center">
-                            <Button
-                              size="small"
-                              variant="outlined"
-                              color="warning"
-                              onClick={() => handleResetStudent(s.roomCode, s.studentId)}
-                              startIcon={<RotateCcw className="w-3.5 h-3.5" />}
-                              sx={{ fontSize: '0.75rem', fontWeight: 700, borderRadius: 2 }}
-                            >
-                              ล้างเตือน
-                            </Button>
-                            <Button
-                              size="small"
-                              variant="contained"
-                              color="primary"
-                              disabled={s.status === 'SUBMITTED'}
-                              onClick={() => handleForceSubmit(s.roomCode, s.studentId)}
-                              startIcon={<CheckCircle className="w-3.5 h-3.5" />}
-                              sx={{ fontSize: '0.75rem', fontWeight: 700, borderRadius: 2 }}
-                            >
-                              ส่งข้อสอบแทน
-                            </Button>
-                          </Stack>
-                        </TableCell>
-                      </TableRow>
-                    ))
-                  )}
-                </TableBody>
-              </Table>
-            </TableContainer>
-          </Box>
-
-          {/* MOBILE / TABLET CARD VIEW */}
-          <Box sx={{ display: { xs: 'block', md: 'none' } }}>
-            {loading && allStudents.length === 0 ? (
-              <Stack spacing={1.5}>
-                {[...Array(4)].map((_, idx) => (
-                  <Paper key={idx} variant="outlined" sx={{ p: 2, borderRadius: 3 }}>
-                    <Skeleton variant="text" width="60%" height={24} />
-                    <Skeleton variant="text" width="40%" height={18} />
-                    <Skeleton variant="rectangular" height={36} sx={{ mt: 1.5, borderRadius: 2 }} />
-                  </Paper>
-                ))}
-              </Stack>
-            ) : filteredStudents.length === 0 ? (
-              <Paper variant="outlined" sx={{ p: 4, textAlign: 'center', borderRadius: 3, color: 'text.secondary' }}>
-                <Users className="w-10 h-10 text-slate-300 mx-auto mb-2" />
-                <Typography variant="body2" sx={{ fontWeight: 700 }}>
-                  ไม่พบข้อมูลนักศึกษาตามเงื่อนไขที่เลือก
-                </Typography>
-              </Paper>
-            ) : (
-              <Stack spacing={1.5}>
-                {paginatedStudents.map((s) => {
-                  const isViolation = s.violations > 0;
-                  return (
-                    <Paper
-                      key={s.studentId + s.roomCode}
-                      variant="outlined"
-                      sx={{
-                        p: 2,
-                        borderRadius: 3,
-                        backgroundColor: isViolation ? '#fff5f5' : '#ffffff',
-                        borderColor: isViolation ? '#fecaca' : '#e2e8f0',
-                        boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
-                      }}
-                    >
-                      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1.5 }}>
-                        <Chip
-                          label={`ห้อง: ${s.roomCode}`}
-                          size="small"
-                          sx={{ fontFamily: 'monospace', fontWeight: 700, backgroundColor: '#f1f5f9', fontSize: '0.72rem' }}
-                        />
-                        <Chip
-                          icon={
-                            s.status === 'ACTIVE'
-                              ? <CheckCircle className="w-3 h-3" />
-                              : s.status === 'SUBMITTED'
-                              ? <CheckCircle2 className="w-3 h-3" />
-                              : <AlertTriangle className="w-3 h-3" />
-                          }
-                          label={
-                            s.status === 'ACTIVE'
-                              ? 'ปกติ (ในจอ)'
-                              : s.status === 'LEFT_FULLSCREEN'
-                              ? 'หลุด Fullscreen'
-                              : s.status === 'TAB_SWITCH' || s.status === 'BLUR'
-                              ? 'สลับแท็บ / ยุบจอ'
-                              : s.status === 'SUBMITTED'
-                              ? 'ส่งแล้ว'
-                              : s.status
-                          }
-                          size="small"
-                          color={
-                            s.status === 'ACTIVE'
-                              ? 'success'
-                              : s.status === 'SUBMITTED'
-                              ? 'primary'
-                              : 'error'
-                          }
-                          sx={{ fontWeight: 700, fontSize: '0.7rem' }}
-                        />
-                      </Box>
-
-                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 1.5 }}>
-                        <Avatar sx={{ width: 36, height: 36, fontSize: '0.85rem', fontWeight: 800, backgroundColor: '#dbeafe', color: '#1d4ed8' }}>
-                          {s.studentName ? s.studentName.charAt(0) : 'S'}
-                        </Avatar>
-                        <Box>
-                          <Typography variant="subtitle2" sx={{ fontWeight: 700, lineHeight: 1.2 }}>
-                            {s.studentName}
-                          </Typography>
-                          <Typography variant="caption" sx={{ fontFamily: 'monospace', fontWeight: 700, color: 'text.secondary' }}>
-                            รหัส: {s.studentId}
-                          </Typography>
-                        </Box>
-                      </Box>
-
-                      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.75rem', color: 'text.secondary', mb: 1.5 }}>
-                        <Box>
-                          <span>หลุดจอ: </span>
-                          {s.violations > 0 ? (
-                            <Chip
-                              label={`${s.violations} ครั้ง`}
-                              size="small"
-                              color="error"
-                              sx={{ fontWeight: 800, fontFamily: 'monospace', height: 20, fontSize: '0.7rem' }}
-                            />
-                          ) : (
-                            <span className="font-mono text-slate-400">0</span>
-                          )}
-                        </Box>
-                        <span>เข้าสอบ: {s.joinedAt || '-'}</span>
-                      </Box>
-
-                      <Divider sx={{ mb: 1.5 }} />
-
-                      <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 1 }}>
-                        <Button
-                          size="small"
-                          variant="outlined"
-                          color="warning"
-                          onClick={() => handleResetStudent(s.roomCode, s.studentId)}
-                          startIcon={<RotateCcw className="w-3.5 h-3.5" />}
-                          sx={{ fontSize: '0.75rem', fontWeight: 700, py: 0.8 }}
-                        >
-                          ล้างเตือน
-                        </Button>
-                        <Button
-                          size="small"
-                          variant="contained"
-                          color="primary"
-                          disabled={s.status === 'SUBMITTED'}
-                          onClick={() => handleForceSubmit(s.roomCode, s.studentId)}
-                          startIcon={<CheckCircle className="w-3.5 h-3.5" />}
-                          sx={{ fontSize: '0.75rem', fontWeight: 700, py: 0.8 }}
-                        >
-                          ส่งข้อสอบแทน
-                        </Button>
-                      </Box>
-                    </Paper>
-                  );
-                })}
-              </Stack>
-            )}
-          </Box>
-
-          {/* PAGINATION TOOLBAR FOR STUDENTS */}
-          {totalFilteredStudents > 0 && (
-            <Paper
-              elevation={0}
-              variant="outlined"
-              sx={{
-                p: { xs: 1.5, sm: 2 },
-                borderRadius: 3,
-                backgroundColor: '#ffffff',
-                borderColor: '#e2e8f0',
-                display: 'flex',
-                flexDirection: { xs: 'column', sm: 'row' },
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                gap: 2,
-              }}
-            >
-              <Typography variant="body2" sx={{ color: 'text.secondary', fontWeight: 600, fontSize: '0.85rem' }}>
-                แสดง {totalFilteredStudents === 0 ? 0 : (studentPage - 1) * studentLimit + 1} -{' '}
-                {isAllStudents ? totalFilteredStudents : Math.min(studentPage * studentLimit, totalFilteredStudents)} จากทั้งหมด{' '}
-                <strong style={{ color: '#0f172a' }}>{totalFilteredStudents}</strong> คน
-              </Typography>
-
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap', justifyContent: 'center' }}>
-                {/* Page size selector */}
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                  <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 700 }}>
-                    แสดงทีละ:
-                  </Typography>
-                  <Select
-                    size="small"
-                    value={studentPageSize}
-                    onChange={(e) => setStudentPageSize(e.target.value)}
-                    sx={{ height: 32, fontSize: '0.8rem', fontWeight: 700, borderRadius: 2 }}
-                  >
-                    <MenuItem value={25}>25 คน</MenuItem>
-                    <MenuItem value={50}>50 คน</MenuItem>
-                    <MenuItem value={100}>100 คน</MenuItem>
-                    <MenuItem value="ALL">ทั้งหมด ({totalFilteredStudents})</MenuItem>
-                  </Select>
-                </Box>
-
-                {/* Page Navigation */}
-                {!isAllStudents && totalStudentPages > 1 && (
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                    <Button
-                      size="small"
-                      variant="outlined"
-                      disabled={studentPage === 1}
-                      onClick={() => setStudentPage((p) => Math.max(1, p - 1))}
-                      startIcon={<ChevronLeft className="w-4 h-4" />}
-                      sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 2, px: 1.2, height: 32 }}
-                    >
-                      ก่อนหน้า
-                    </Button>
-
-                    <Box sx={{ px: 1.5, py: 0.5, borderRadius: 2, backgroundColor: '#f1f5f9', fontWeight: 800, fontSize: '0.8rem', fontFamily: 'monospace' }}>
-                      {studentPage} / {totalStudentPages}
-                    </Box>
-
-                    <Button
-                      size="small"
-                      variant="outlined"
-                      disabled={studentPage === totalStudentPages}
-                      onClick={() => setStudentPage((p) => Math.min(totalStudentPages, p + 1))}
-                      endIcon={<ChevronRight className="w-4 h-4" />}
-                      sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 2, px: 1.2, height: 32 }}
-                    >
-                      ถัดไป
-                    </Button>
-                  </Box>
-                )}
-              </Box>
-            </Paper>
-          )}
-        </Stack>
+        <StudentsTab
+          students={allStudents}
+          rooms={rooms}
+          loading={loading}
+          onReset={handleResetStudent}
+          onForceSubmit={handleForceSubmit}
+        />
       )}
+
 
       {/* TAB 2: AUDIT LOGS */}
       {tabIndex === 2 && (
-        <Stack spacing={3}>
-          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 1.5 }}>
-            <Typography variant="h6" sx={{ fontWeight: 700, fontSize: { xs: '1rem', sm: '1.25rem' } }}>
-              ประวัติการกระทำและบันทึกความปลอดภัยทั้งหมด ({allLogs.length} รายการ)
-            </Typography>
-            <Button
-              variant="outlined"
-              color="error"
-              size="small"
-              onClick={handleClearLogs}
-              startIcon={<Trash2 className="w-4 h-4" />}
-            >
-              ล้างประวัติ
-            </Button>
-          </Box>
-
-          {/* DESKTOP TABLE VIEW */}
-          <Box sx={{ display: { xs: 'none', md: 'block' } }}>
-            <TableContainer component={Paper} elevation={1} sx={{ borderRadius: 3, border: '1px solid #e2e8f0', maxHeight: 600 }}>
-              <Table stickyHeader>
-                <TableHead sx={{ backgroundColor: '#f8fafc' }}>
-                  <TableRow>
-                    <TableCell sx={{ fontWeight: 700 }}>วันและเวลา</TableCell>
-                    <TableCell sx={{ fontWeight: 700 }}>ห้องสอบ</TableCell>
-                    <TableCell sx={{ fontWeight: 700 }}>รหัสนักศึกษา</TableCell>
-                    <TableCell sx={{ fontWeight: 700 }}>ชื่อนักศึกษา</TableCell>
-                    <TableCell sx={{ fontWeight: 700 }}>ประเภทเหตุการณ์</TableCell>
-                    <TableCell sx={{ fontWeight: 700 }}>รายละเอียดเพิ่มเติม</TableCell>
-                  </TableRow>
-                </TableHead>
-                <TableBody>
-                  {loading && allLogs.length === 0 ? (
-                    [...Array(6)].map((_, idx) => (
-                      <TableRow key={`skeleton-log-tab-${idx}`}>
-                        <TableCell><Skeleton variant="text" width={110} height={20} sx={{ borderRadius: 1 }} /></TableCell>
-                        <TableCell><Skeleton variant="rounded" width={65} height={22} sx={{ borderRadius: 1.5 }} /></TableCell>
-                        <TableCell><Skeleton variant="text" width={80} height={20} sx={{ borderRadius: 1 }} /></TableCell>
-                        <TableCell><Skeleton variant="text" width={120} height={20} sx={{ borderRadius: 1 }} /></TableCell>
-                        <TableCell><Skeleton variant="rounded" width={90} height={22} sx={{ borderRadius: 2 }} /></TableCell>
-                        <TableCell><Skeleton variant="text" width={180} height={20} sx={{ borderRadius: 1 }} /></TableCell>
-                      </TableRow>
-                    ))
-                  ) : allLogs.length === 0 ? (
-                    <TableRow>
-                      <TableCell colSpan={6} sx={{ textAlign: 'center', py: 6, color: 'text.secondary' }}>
-                        ยังไม่มีประวัติเหตุการณ์
-                      </TableCell>
-                    </TableRow>
-                  ) : (
-                    paginatedLogs.map((log, index) => {
-                      const isAlert =
-                        log.eventType === 'LEFT_FULLSCREEN' ||
-                        log.eventType === 'TAB_SWITCH' ||
-                        log.eventType === 'BLUR' ||
-                        log.eventType === 'EXIT_PIN_FAILED';
-
-                      return (
-                        <TableRow key={index} hover sx={{ backgroundColor: isAlert ? 'rgba(254, 242, 242, 0.4)' : undefined }}>
-                          <TableCell sx={{ fontSize: '0.75rem', fontFamily: 'monospace', color: 'text.secondary' }}>
-                            {log.timestamp}
-                          </TableCell>
-                          <TableCell sx={{ fontFamily: 'monospace', fontWeight: 700 }}>
-                            {log.roomCode}
-                          </TableCell>
-                          <TableCell sx={{ fontFamily: 'monospace', fontWeight: 800 }}>
-                            {log.studentId}
-                          </TableCell>
-                          <TableCell sx={{ fontWeight: 600 }}>
-                            {log.studentName}
-                          </TableCell>
-                          <TableCell>
-                            <Chip
-                              label={log.eventType}
-                              size="small"
-                              color={isAlert ? 'error' : log.eventType === 'SUBMITTED' ? 'primary' : 'default'}
-                              sx={{ fontWeight: 700, fontSize: '0.7rem' }}
-                            />
-                          </TableCell>
-                          <TableCell sx={{ fontSize: '0.8rem', color: 'text.secondary' }}>
-                            {log.details || '-'}
-                          </TableCell>
-                        </TableRow>
-                      );
-                    })
-                  )}
-                </TableBody>
-              </Table>
-            </TableContainer>
-          </Box>
-
-          {/* MOBILE / TABLET CARD VIEW */}
-          <Box sx={{ display: { xs: 'block', md: 'none' } }}>
-            {loading && allLogs.length === 0 ? (
-              <Stack spacing={1.5}>
-                {[...Array(4)].map((_, idx) => (
-                  <Paper key={idx} variant="outlined" sx={{ p: 2, borderRadius: 3 }}>
-                    <Skeleton variant="text" width="50%" height={20} />
-                    <Skeleton variant="text" width="70%" height={24} />
-                    <Skeleton variant="text" width="90%" height={18} />
-                  </Paper>
-                ))}
-              </Stack>
-            ) : allLogs.length === 0 ? (
-              <Paper variant="outlined" sx={{ p: 4, textAlign: 'center', borderRadius: 3, color: 'text.secondary' }}>
-                <ShieldAlert className="w-10 h-10 text-slate-300 mx-auto mb-2" />
-                <Typography variant="body2" sx={{ fontWeight: 700 }}>
-                  ยังไม่มีประวัติเหตุการณ์ความปลอดภัย
-                </Typography>
-              </Paper>
-            ) : (
-              <Stack spacing={1.5}>
-                {paginatedLogs.map((log, index) => {
-                  const isAlert =
-                    log.eventType === 'LEFT_FULLSCREEN' ||
-                    log.eventType === 'TAB_SWITCH' ||
-                    log.eventType === 'BLUR' ||
-                    log.eventType === 'EXIT_PIN_FAILED';
-
-                  return (
-                    <Paper
-                      key={index}
-                      variant="outlined"
-                      sx={{
-                        p: 2,
-                        borderRadius: 3,
-                        backgroundColor: isAlert ? '#fff5f5' : '#ffffff',
-                        borderColor: isAlert ? '#fecaca' : '#e2e8f0',
-                        boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
-                      }}
-                    >
-                      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1 }}>
-                        <Chip
-                          label={log.roomCode}
-                          size="small"
-                          sx={{ fontFamily: 'monospace', fontWeight: 700, backgroundColor: '#f1f5f9', fontSize: '0.72rem' }}
-                        />
-                        <Chip
-                          label={log.eventType}
-                          size="small"
-                          color={isAlert ? 'error' : log.eventType === 'SUBMITTED' ? 'primary' : 'default'}
-                          sx={{ fontWeight: 700, fontSize: '0.7rem' }}
-                        />
-                      </Box>
-
-                      <Typography variant="subtitle2" sx={{ fontWeight: 700, color: 'text.primary', mb: 0.5 }}>
-                        {log.studentName} ({log.studentId})
-                      </Typography>
-
-                      {log.details && (
-                        <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', mb: 1, backgroundColor: '#f8fafc', p: 1, borderRadius: 1.5, border: '1px solid #f1f5f9' }}>
-                          {log.details}
-                        </Typography>
-                      )}
-
-                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, fontSize: '0.72rem', color: 'text.secondary', fontFamily: 'monospace' }}>
-                        <Clock className="w-3 h-3 text-slate-400" />
-                        <span>{log.timestamp}</span>
-                      </Box>
-                    </Paper>
-                  );
-                })}
-              </Stack>
-            )}
-          </Box>
-
-          {/* PAGINATION TOOLBAR FOR LOGS */}
-          {totalLogs > 0 && (
-            <Paper
-              elevation={0}
-              variant="outlined"
-              sx={{
-                p: { xs: 1.5, sm: 2 },
-                borderRadius: 3,
-                backgroundColor: '#ffffff',
-                borderColor: '#e2e8f0',
-                display: 'flex',
-                flexDirection: { xs: 'column', sm: 'row' },
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                gap: 2,
-              }}
-            >
-              <Typography variant="body2" sx={{ color: 'text.secondary', fontWeight: 600, fontSize: '0.85rem' }}>
-                แสดง {totalLogs === 0 ? 0 : (logPage - 1) * logLimit + 1} -{' '}
-                {isAllLogs ? totalLogs : Math.min(logPage * logLimit, totalLogs)} จากทั้งหมด{' '}
-                <strong style={{ color: '#0f172a' }}>{totalLogs}</strong> รายการ
-              </Typography>
-
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap', justifyContent: 'center' }}>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                  <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 700 }}>
-                    แสดงทีละ:
-                  </Typography>
-                  <Select
-                    size="small"
-                    value={logPageSize}
-                    onChange={(e) => setLogPageSize(e.target.value)}
-                    sx={{ height: 32, fontSize: '0.8rem', fontWeight: 700, borderRadius: 2 }}
-                  >
-                    <MenuItem value={25}>25 รายการ</MenuItem>
-                    <MenuItem value={50}>50 รายการ</MenuItem>
-                    <MenuItem value={100}>100 รายการ</MenuItem>
-                    <MenuItem value="ALL">ทั้งหมด ({totalLogs})</MenuItem>
-                  </Select>
-                </Box>
-
-                {!isAllLogs && totalLogPages > 1 && (
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                    <Button
-                      size="small"
-                      variant="outlined"
-                      disabled={logPage === 1}
-                      onClick={() => setLogPage((p) => Math.max(1, p - 1))}
-                      startIcon={<ChevronLeft className="w-4 h-4" />}
-                      sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 2, px: 1.2, height: 32 }}
-                    >
-                      ก่อนหน้า
-                    </Button>
-
-                    <Box sx={{ px: 1.5, py: 0.5, borderRadius: 2, backgroundColor: '#f1f5f9', fontWeight: 800, fontSize: '0.8rem', fontFamily: 'monospace' }}>
-                      {logPage} / {totalLogPages}
-                    </Box>
-
-                    <Button
-                      size="small"
-                      variant="outlined"
-                      disabled={logPage === totalLogPages}
-                      onClick={() => setLogPage((p) => Math.min(totalLogPages, p + 1))}
-                      endIcon={<ChevronRight className="w-4 h-4" />}
-                      sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 2, px: 1.2, height: 32 }}
-                    >
-                      ถัดไป
-                    </Button>
-                  </Box>
-                )}
-              </Box>
-            </Paper>
-          )}
-        </Stack>
+        <AuditLogsTab logs={allLogs} rooms={rooms} loading={loading} onClearLogs={handleClearLogs} />
       )}
+
 
       {/* TAB 3: MARIADB SERVER API SETTINGS */}
-      {tabIndex === 3 && (
-        <Card elevation={1} sx={{ borderRadius: 3, border: '1px solid #e2e8f0', p: { xs: 2.5, md: 4 } }}>
-          <Stack spacing={3} maxWidth="md">
-            <Box>
-              <Typography variant="h6" sx={{ fontWeight: 700, color: 'text.primary' }}>
-                การเชื่อมต่อเซิร์ฟเวอร์ฐานข้อมูล MariaDB (REST API)
-              </Typography>
-              <Typography variant="body2" sx={{ color: 'text.secondary', mt: 0.5 }}>
-                กำหนด URL ของ REST API Endpoint บนเซิร์ฟเวอร์ เพื่อเชื่อมต่อและบันทึกข้อมูลเรียลไทม์
-              </Typography>
-            </Box>
+      {tabIndex === 3 && <ApiSettingsTab />}
 
-            <Box sx={{ p: 2.5, backgroundColor: '#f8fafc', borderRadius: 2.5, border: '1px solid #e2e8f0' }}>
-              <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 0.5 }}>
-                เซิร์ฟเวอร์เป้าหมายปัจจุบัน:
-              </Typography>
-              <Typography variant="body2" sx={{ fontFamily: 'monospace', color: 'primary.main', wordBreak: 'break-all', fontWeight: 600 }}>
-                https://dashboard.bcnlp.ac.th/api/SammLocker/index.php
-              </Typography>
-              <Chip
-                label="MariaDB 5.5 / PHP 7.4"
-                size="small"
-                color="success"
-                sx={{ mt: 1.5, fontWeight: 700 }}
-              />
-            </Box>
-
-            <Box>
-              <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 1 }}>
-                API Endpoint URL:
-              </Typography>
-              <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5}>
-                <TextField
-                  fullWidth
-                  size="small"
-                  placeholder="https://dashboard.bcnlp.ac.th/api/SammLocker/index.php"
-                  value={gasUrlInput}
-                  onChange={(e) => setGasUrlInput(e.target.value)}
-                />
-                <Button
-                  variant="contained"
-                  onClick={handleTestGas}
-                  disabled={gasTesting || !gasUrlInput.trim()}
-                  sx={{ whiteSpace: 'nowrap', px: 3, fontWeight: 700 }}
-                >
-                  {gasTesting ? 'กำลังทดสอบ...' : 'ทดสอบและบันทึก'}
-                </Button>
-              </Stack>
-            </Box>
-
-            {gasTestStatus.message && (
-              <Alert severity={gasTestStatus.type || 'info'} sx={{ borderRadius: 2 }}>
-                {gasTestStatus.message}
-              </Alert>
-            )}
-          </Stack>
-        </Card>
-      )}
 
       {/* Edit Room Dialog */}
       <Dialog open={editDialogOpen} onClose={() => setEditDialogOpen(false)} maxWidth="sm" fullWidth>
@@ -1296,6 +312,7 @@ export default function AdminPortal({
         </DialogTitle>
         <DialogContent sx={{ pt: 3 }}>
           <Stack spacing={2.5} sx={{ mt: 1 }}>
+            {editError && <Alert severity="error" sx={{ borderRadius: 2 }}>{editError}</Alert>}
             <TextField
               label="ชื่อการสอบ / วิชา"
               fullWidth
@@ -1307,7 +324,29 @@ export default function AdminPortal({
               fullWidth
               value={editFormData.examUrl}
               onChange={(e) => setEditFormData({ ...editFormData, examUrl: e.target.value })}
+              helperText="Google Form: ใช้ลิงก์ที่กรอกไว้ล่วงหน้าโดยใส่ {studentId} และ {studentName} เพื่อให้กรอกข้อมูลนักศึกษาอัตโนมัติ"
             />
+            {isGoogleFormUrl(editFormData.examUrl) && (
+              <Box sx={{ p: 1.5, borderRadius: 2, border: '1px solid #e9d5ff', bgcolor: '#faf5ff' }}>
+                <FormControlLabel
+                  control={
+                    <Switch
+                      checked={editFormData.formAutoUnlock}
+                      onChange={(e) => setEditFormData({ ...editFormData, formAutoUnlock: e.target.checked })}
+                    />
+                  }
+                  label="ปลดล็อกหน้าจออัตโนมัติเมื่อนักศึกษาส่ง Google Form"
+                />
+                <Button
+                  size="small"
+                  onClick={() => { setEditDialogOpen(false); setFormSetupRoom(editingRoom); }}
+                  startIcon={<FileText className="w-4 h-4" />}
+                  sx={{ fontWeight: 700, color: '#7e22ce' }}
+                >
+                  ดูวิธีเชื่อมต่อ Google Form
+                </Button>
+              </Box>
+            )}
             <TextField
               label="Exit PIN (รหัสปลดล็อก)"
               fullWidth
@@ -1337,6 +376,26 @@ export default function AdminPortal({
           </Button>
         </DialogActions>
       </Dialog>
+
+      <Snackbar
+        open={Boolean(toast)}
+        autoHideDuration={toast?.severity === 'success' ? 3000 : 8000}
+        onClose={() => setToast(null)}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
+      >
+        {toast ? (
+          <Alert severity={toast.severity} variant="filled" onClose={() => setToast(null)} sx={{ fontWeight: 600 }}>
+            {toast.text}
+          </Alert>
+        ) : <span />}
+      </Snackbar>
+
+      <GoogleFormSetupDialog
+        open={Boolean(formSetupRoom)}
+        room={formSetupRoom}
+        onClose={() => setFormSetupRoom(null)}
+        onRoomUpdated={handleFormRoomUpdated}
+      />
     </Container>
   );
 }

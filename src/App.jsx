@@ -14,6 +14,7 @@ const CreateRoomModal = lazy(() => import('./components/Teacher/CreateRoomModal'
 const RoomQRModal = lazy(() => import('./components/Teacher/RoomQRModal'));
 const ProjectorModal = lazy(() => import('./components/Teacher/ProjectorModal'));
 const SettingsModal = lazy(() => import('./components/SettingsModal'));
+const TeacherGuideDialog = lazy(() => import('./components/Teacher/TeacherGuideDialog'));
 const ExamLockScreen = lazy(() => import('./components/Student/ExamLockScreen'));
 
 class ExamScreenErrorBoundary extends Component {
@@ -76,6 +77,7 @@ function AppContent() {
   const [modalQR, setModalQR] = useState(false);
   const [modalProjector, setModalProjector] = useState(false);
   const [modalSettings, setModalSettings] = useState(false);
+  const [modalGuide, setModalGuide] = useState(false);
   const [activeModalRoom, setActiveModalRoom] = useState(null);
 
   // Student active session
@@ -222,6 +224,7 @@ function AppContent() {
             currentTab={adminTab}
             onSelectTab={handleSelectAdminTab}
             onOpenSettings={() => setModalSettings(true)}
+            onOpenGuide={() => setModalGuide(true)}
           />
         </Box>
 
@@ -247,6 +250,10 @@ function AppContent() {
             }}
             onOpenSettings={() => {
               setModalSettings(true);
+              setMobileDrawerOpen(false);
+            }}
+            onOpenGuide={() => {
+              setModalGuide(true);
               setMobileDrawerOpen(false);
             }}
           />
@@ -356,6 +363,8 @@ function AppContent() {
           open={modalSettings}
           onClose={() => setModalSettings(false)}
         />}
+
+        {modalGuide && <TeacherGuideDialog open={modalGuide} onClose={() => setModalGuide(false)} />}
       </Box>
     );
   }

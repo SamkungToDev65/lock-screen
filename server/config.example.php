@@ -15,17 +15,28 @@ header("Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS");
 header("Access-Control-Allow-Headers: Content-Type, Authorization, X-Requested-With, Origin, Accept");
 header("Access-Control-Max-Age: 86400");
 
-if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
+if (isset($_SERVER['REQUEST_METHOD']) && $_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     http_response_code(200);
     exit;
 }
 
 // Database Connection Configuration
-define('DB_HOST', 'localhost');
-define('DB_PORT', '3306');
-define('DB_NAME', 'sammlocker');
-define('DB_USER', 'root');
-define('DB_PASS', ''); // กรอกรหัสผ่าน MySQL root ของเซิร์ฟเวอร์
+// ค่าในวงเล็บหลัง ?: คือค่าเริ่มต้น หรือกำหนดผ่าน environment variable ได้ (ใช้ใน CI)
+// แนะนำ: สร้างผู้ใช้ฐานข้อมูลแยกที่มีสิทธิ์เฉพาะฐานข้อมูลนี้ แทนการใช้ root
+define('DB_HOST', getenv('DB_HOST') ?: 'localhost');
+define('DB_PORT', getenv('DB_PORT') ?: '3306');
+define('DB_NAME', getenv('DB_NAME') ?: 'sammlocker');
+define('DB_USER', getenv('DB_USER') ?: 'sammlocker');
+define('DB_PASS', getenv('DB_PASS') !== false ? getenv('DB_PASS') : '');
+
+// อายุ token หลังอาจารย์ล็อกอิน (ชั่วโมง)
+define('SESSION_TTL_HOURS', 12);
+
+// การเก็บข้อมูล (ใช้โดย maintenance.php) — ให้ตรงกับนโยบายความเป็นส่วนตัวที่แจ้งนักศึกษา
+define('LOG_RETENTION_DAYS', 365);
+define('STUDENT_RETENTION_DAYS', 365);
+define('BACKUP_DIR', '/var/backups/sammlocker'); // ต้องอยู่นอก web root
+define('BACKUP_KEEP_DAYS', 14);
 define('DB_CHARSET', 'utf8mb4');
 
 /**

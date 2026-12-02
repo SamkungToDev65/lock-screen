@@ -59,6 +59,8 @@ import {
 } from '../../services/api';
 import { playViolationSound } from '../../utils/sound';
 import LiveAuditTimeline from './LiveAuditTimeline';
+import { ReportMenuButton } from './ReportPanel';
+import MuiAlert from '@mui/material/Alert';
 
 export default function TeacherDashboard({
   onOpenCreateRoom,
@@ -121,6 +123,9 @@ export default function TeacherDashboard({
     setShowExitPin(false);
   }, [selectedRoomCode]);
 
+  // true while showing this device's cached copy because the server is unreachable
+  const [staleData, setStaleData] = useState(false);
+
   const loadData = async (isManual = false) => {
     if (!selectedRoomCode) return;
     if (isPollingRef.current && !isManual) return;
@@ -147,7 +152,8 @@ export default function TeacherDashboard({
 
         setStudents(res.students || []);
         setLogs(res.logs || []);
-        setLastRefreshed(new Date());
+        setStaleData(Boolean(res.offline));
+        if (!res.offline) setLastRefreshed(new Date());
       }
     } catch (err) {
       console.warn('Dashboard load error:', err);
@@ -303,6 +309,12 @@ export default function TeacherDashboard({
 
   return (
     <Box sx={{ p: { xs: 2, sm: 3.5 }, spaceY: 3, display: 'flex', flexDirection: 'column', gap: 3 }}>
+      {staleData && (
+        <MuiAlert severity="warning" sx={{ borderRadius: 2.5, fontWeight: 600 }}>
+          เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ข้อมูลด้านล่างเป็นข้อมูลล่าสุดที่เครื่องนี้เคยได้รับ
+          {lastRefreshed ? ` (อัปเดตล่าสุด ${lastRefreshed.toLocaleTimeString('th-TH')})` : ''} อาจไม่ตรงกับสถานะจริง
+        </MuiAlert>
+      )}
       {/* 1. HERO BANNER - Exact match with Image 1 */}
       <Paper
         elevation={3}
@@ -350,14 +362,14 @@ export default function TeacherDashboard({
             </Box>
 
             <Typography variant="h4" sx={{ fontWeight: 800, color: '#ffffff', letterSpacing: -0.5, mb: 1.5 }}>
-              {currentRoom ? currentRoom.title : 'การเขียนโปรแกรมคอมพิวเตอร์เบื้องต้น (Midterm Exam)'}
+              {currentRoom ? currentRoom.title : 'ยังไม่ได้เลือกห้องสอบ'}
             </Typography>
 
             {currentRoom && (
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, color: '#cbd5e1', fontSize: '0.85rem' }}>
                 <span className="text-slate-400">ลิงก์เข้าสอบ:</span>
                 <Typography variant="body2" sx={{ fontFamily: 'monospace', color: '#60a5fa', textDecoration: 'underline', maxWidth: 400, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                  {currentRoom.examUrl || 'https://forms.gle/KUdRrgSRwybbnDVV6'}
+                  {currentRoom.examUrl || 'ยังไม่ได้ระบุลิงก์ข้อสอบ'}
                 </Typography>
                 <IconButton size="small" onClick={handleCopyLink} sx={{ color: '#94a3b8', p: 0.5 }}>
                   {copiedLink ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
@@ -479,6 +491,16 @@ export default function TeacherDashboard({
                   >
                     ฉายจอ
                   </Button>
+                  <ReportMenuButton
+                    roomCode={currentRoom.roomCode}
+                    sx={{
+                      borderRadius: 2.5,
+                      fontWeight: 700,
+                      color: '#ffffff',
+                      borderColor: 'rgba(255, 255, 255, 0.25)',
+                      '&:hover': { borderColor: '#ffffff', backgroundColor: 'rgba(255, 255, 255, 0.05)' },
+                    }}
+                  />
                 </>
               )}
 
@@ -752,6 +774,15 @@ export default function TeacherDashboard({
                             }
                             sx={{ fontWeight: 700, fontSize: '0.72rem' }}
                           />
+                          {s.formSubmittedAt && s.status !== 'SUBMITTED' && (
+                            <Chip
+                              label="ส่งฟอร์มแล้ว"
+                              size="small"
+                              color="secondary"
+                              title={`ได้รับคำตอบ Google Form เมื่อ ${s.formSubmittedAt}`}
+                              sx={{ fontWeight: 700, fontSize: '0.7rem', ml: 0.5 }}
+                            />
+                          )}
                         </TableCell>
                         <TableCell sx={{ textAlign: 'center' }}>
                           {s.violations > 0 ? (
@@ -864,6 +895,15 @@ export default function TeacherDashboard({
                           }
                           sx={{ fontWeight: 700, fontSize: '0.7rem' }}
                         />
+                        {s.formSubmittedAt && s.status !== 'SUBMITTED' && (
+                            <Chip
+                              label="ส่งฟอร์มแล้ว"
+                              size="small"
+                              color="secondary"
+                              title={`ได้รับคำตอบ Google Form เมื่อ ${s.formSubmittedAt}`}
+                              sx={{ fontWeight: 700, fontSize: '0.7rem', ml: 0.5 }}
+                            />
+                          )}
                       </Box>
 
                       <Divider sx={{ my: 1, borderColor: '#f1f5f9' }} />

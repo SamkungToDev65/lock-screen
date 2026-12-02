@@ -47,6 +47,11 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  // Never cache API responses (they are per-user and may contain exam data)
+  if (url.pathname.endsWith('.php')) {
+    return;
+  }
+
   // Network first with cache fallback for local app shell
   event.respondWith(
     // Vite assets are content-hashed and immutable. Prefer cached chunks so

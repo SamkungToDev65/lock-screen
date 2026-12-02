@@ -33,7 +33,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 
-export default function AdminSidebar({ currentTab, onSelectTab, onOpenSettings }) {
+export default function AdminSidebar({ currentTab, onSelectTab, onOpenSettings, onOpenGuide }) {
   const { user, logout } = useAuth();
 
   const navItems = [
@@ -297,7 +297,7 @@ export default function AdminSidebar({ currentTab, onSelectTab, onOpenSettings }
               cursor: 'pointer',
               '&:hover': { color: '#ffffff' },
             }}
-            onClick={onOpenSettings}
+            onClick={onOpenGuide || onOpenSettings}
           >
             <BookOpen className="w-4 h-4 text-slate-400" />
             <Typography variant="caption" sx={{ fontWeight: 600 }}>คู่มือการใช้งาน</Typography>

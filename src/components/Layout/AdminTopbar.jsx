@@ -27,6 +27,7 @@ import {
   Menu as MenuIcon,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import SyncStatus from './SyncStatus';
 
 export default function AdminTopbar({ title = 'แดชบอร์ดคุมสอบ', onOpenSettings, onToggleMobileSidebar }) {
   const { user, logout } = useAuth();
@@ -73,9 +74,11 @@ export default function AdminTopbar({ title = 'แดชบอร์ดคุม
 
       {/* Right Controls */}
       <Stack direction="row" spacing={2} alignItems="center">
+        <SyncStatus />
+
         {/* Notifications */}
-        <IconButton size="small" sx={{ border: '1px solid #e2e8f0', backgroundColor: '#f8fafc' }}>
-          <Badge badgeContent={1} color="error" variant="dot">
+        <IconButton size="small" aria-label="การแจ้งเตือน" sx={{ border: '1px solid #e2e8f0', backgroundColor: '#f8fafc' }}>
+          <Badge color="error" variant="dot" invisible>
             <Bell className="w-4 h-4 text-slate-600" />
           </Badge>
         </IconButton>

@@ -10,6 +10,7 @@ if (file_exists(__DIR__ . '/config.php')) {
 } else {
     require_once __DIR__ . '/config.example.php';
 }
+require_once __DIR__ . '/schema_upgrade.php';
 
 $isCli = (php_sapi_name() === 'cli');
 $results = [];
@@ -97,50 +98,33 @@ try {
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;");
     $results[] = ["type" => "success", "title" => "ตาราง `logs` พร้อมใช้งาน", "msg" => "จัดเก็บบันทึกประวัติ Audit Trail และการละเมิดกฎ"];
 
-    // 8. Seed Initial Admins
-    $stmtAdmin = $pdo->prepare("INSERT INTO `admins` (`username`, `password`, `name`, `role`, `department`, `avatar`, `status`)
-        VALUES (?, ?, ?, ?, ?, ?, 'ACTIVE')
-        ON DUPLICATE KEY UPDATE `name` = VALUES(`name`), `role` = VALUES(`role`), `department` = VALUES(`department`);");
-    
-    $stmtAdmin->execute([
-        'thanakorn.sammer@gmail.com',
-        'password123',
-        'Thanakorn Sammer',
-        'ผู้ดูแลระบบสูงสุด',
-        'สำนักวิทยบริการและเทคโนโลยีสารสนเทศ',
-        ''
-    ]);
-    $stmtAdmin->execute([
-        'teacher@exam.edu',
-        'password123',
-        'ผศ.ดร. นภัสสร วงศ์พัฒนา',
-        'อาจารย์ผู้สอนประจำวิชา',
-        'สาขาวิชาวิทยาการคอมพิวเตอร์',
-        'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150&auto=format&fit=crop&q=80'
-    ]);
-    $stmtAdmin->execute([
-        'admin@exam.edu',
-        'admin123',
-        'ดร. กิตติศักดิ์ ธรรมวิวัฒน์',
-        'หัวหน้าฝ่ายวัดผลและประเมินผล',
-        'สำนักส่งเสริมวิชาการและการสอบ',
-        'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80'
-    ]);
-    $results[] = ["type" => "success", "title" => "สร้างบัญชี Admin เริ่มต้นเรียบร้อย", "msg" => "3 บัญชี: thanakorn.sammer@gmail.com, teacher@exam.edu, admin@exam.edu"];
+    // 7.1 Upgrade existing tables (Google Form integration + performance indexes)
+    $changes = upgradeSchema($pdo);
+    $results[] = ["type" => "success", "title" => "อัปเกรดโครงสร้างฐานข้อมูล (Google Form)", "msg" => $changes ? implode(', ', $changes) : "เป็นเวอร์ชันล่าสุดแล้ว"];
 
-    // 9. Seed Initial Demo Room
-    $stmtRoom = $pdo->prepare("INSERT INTO `rooms` (`room_code`, `title`, `exam_url`, `exit_pin`, `max_violations`, `status`, `created_at`)
-        VALUES (?, ?, ?, ?, ?, 'ACTIVE', ?)
-        ON DUPLICATE KEY UPDATE `title` = VALUES(`title`);");
-    $stmtRoom->execute([
-        'CS101',
-        'การเขียนโปรแกรมคอมพิวเตอร์เบื้องต้น (Midterm Exam)',
-        'https://forms.gle/KUdRrgSRwybbnDVV6',
-        '9988',
-        3,
-        date('Y-m-d H:i:s')
-    ]);
-    $results[] = ["type" => "success", "title" => "สร้างห้องสอบเริ่มต้น CS101 สำเร็จ", "msg" => "Exit PIN: 9988 / ข้อสอบ: Google Forms"];
+    // 8. First administrator (only when the admins table is empty).
+    //    The password is random, stored hashed, and shown exactly once here.
+    $adminCount = (int)$pdo->query("SELECT COUNT(*) FROM `admins`")->fetchColumn();
+    if ($adminCount === 0) {
+        $adminEmail = $isCli
+            ? (getopt('', ['admin:'])['admin'] ?? 'admin@localhost')
+            : (isset($_GET['admin']) ? trim($_GET['admin']) : 'admin@localhost');
+        $initialPassword = substr(strtr(base64_encode(random_bytes(12)), '+/', 'Xy'), 0, 14);
+        $pdo->prepare("INSERT INTO `admins` (`username`, `password`, `name`, `role`, `department`, `avatar`, `status`) VALUES (?, ?, ?, 'ผู้ดูแลระบบ', '', '', 'ACTIVE')")
+            ->execute([$adminEmail, password_hash($initialPassword, PASSWORD_DEFAULT), 'ผู้ดูแลระบบ']);
+        $results[] = ["type" => "warning", "title" => "สร้างบัญชีผู้ดูแลระบบแรกแล้ว (แสดงรหัสผ่านครั้งเดียว)",
+            "msg" => "อีเมล: {$adminEmail} / รหัสผ่าน: {$initialPassword} — จดไว้ทันที แล้วเปลี่ยนรหัสผ่านในฐานข้อมูลหลังเข้าใช้ครั้งแรก"];
+    } else {
+        $results[] = ["type" => "success", "title" => "พบบัญชีผู้ดูแลระบบแล้ว {$adminCount} บัญชี", "msg" => "ไม่ได้สร้างหรือแก้ไขบัญชีใด ๆ"];
+    }
+
+    // 9. Demo data: command line only (`php migrate.php --demo`), never from the web,
+    //    because it creates an account whose password is published in the repo.
+    $wantDemo = $isCli && isset(getopt('', ['demo'])['demo']);
+    if ($wantDemo) {
+        $pdo->exec(file_get_contents(__DIR__ . '/demo_seed.sql'));
+        $results[] = ["type" => "warning", "title" => "ใส่ข้อมูลตัวอย่างแล้ว (สำหรับทดลองเท่านั้น)", "msg" => "demo@example.com / demo1234 — ห้ามใช้บนเซิร์ฟเวอร์จริง"];
+    }
 
 } catch (Exception $e) {
     $results[] = ["type" => "danger", "title" => "เกิดข้อผิดพลาดในการ Migration", "msg" => $e->getMessage()];
@@ -177,6 +161,8 @@ if (isset($_GET['format']) && $_GET['format'] === 'json' || $isCli) {
         .item { display: flex; align-items: flex-start; gap: 14px; padding: 14px 18px; border-radius: 10px; margin-bottom: 12px; }
         .item.success { background: rgba(34, 197, 94, 0.12); border: 1px solid rgba(34, 197, 94, 0.3); }
         .item.danger { background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.3); }
+        .item.warning { background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.4); }
+        .item.warning .icon { color: #fbbf24; }
         .icon { width: 22px; height: 22px; flex-shrink: 0; margin-top: 2px; }
         .item.success .icon { color: #4ade80; }
         .item.danger .icon { color: #f87171; }

@@ -12,7 +12,8 @@ import {
   InputAdornment,
   Alert,
   CircularProgress,
-  Paper,
+  Switch,
+  FormControlLabel,
 } from '@mui/material';
 import {
   PlusCircle,
@@ -24,18 +25,22 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { createRoom } from '../../services/api';
+import { isGoogleFormUrl, hasPrefillPlaceholder } from '../../utils/googleForm';
 
 export default function CreateRoomModal({ open, onClose, onRoomCreated }) {
   const [formData, setFormData] = useState({
     roomCode: '',
     title: '',
     examUrl: '',
-    exitPin: '1234',
+    exitPin: String(Math.floor(1000 + Math.random() * 9000)),
     maxViolations: 3,
+    formAutoUnlock: true,
   });
+  const isForm = isGoogleFormUrl(formData.examUrl.trim());
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [queuedNotice, setQueuedNotice] = useState('');
 
   const generateRandomCode = () => {
     const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -54,6 +59,7 @@ export default function CreateRoomModal({ open, onClose, onRoomCreated }) {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
+    setQueuedNotice('');
 
     if (!formData.title.trim()) {
       setError('กรุณาระบุชื่อการสอบหรือชื่อวิชา');
@@ -61,6 +67,10 @@ export default function CreateRoomModal({ open, onClose, onRoomCreated }) {
     }
     if (!formData.examUrl.trim()) {
       setError('กรุณาระบุลิงก์ข้อสอบ (เช่น Google Forms, Microsoft Forms หรือ Web URL)');
+      return;
+    }
+    if (!/^https?:\/\//i.test(formData.examUrl.trim())) {
+      setError('ลิงก์ข้อสอบต้องขึ้นต้นด้วย https://');
       return;
     }
     if (!formData.exitPin.trim() || formData.exitPin.length < 4) {
@@ -76,9 +86,13 @@ export default function CreateRoomModal({ open, onClose, onRoomCreated }) {
         examUrl: formData.examUrl.trim(),
         exitPin: formData.exitPin.trim(),
         maxViolations: formData.maxViolations,
+        formAutoUnlock: isForm && formData.formAutoUnlock,
       });
 
-      if (res.success) {
+      if (res.success && res.queued) {
+        // Not on the server yet: students cannot join, so don't show the QR code
+        setQueuedNotice(`ยังไม่ได้บันทึกห้อง ${res.room.roomCode} ลงเซิร์ฟเวอร์ เพราะไม่มีอินเทอร์เน็ต ระบบจะส่งให้อัตโนมัติเมื่อกลับมาออนไลน์ นักศึกษายังเข้าห้องนี้ไม่ได้จนกว่าแถบด้านบนจะขึ้นว่า "บันทึกแล้ว"`);
+      } else if (res.success) {
         onRoomCreated(res.room);
         onClose();
       } else {
@@ -143,6 +157,11 @@ export default function CreateRoomModal({ open, onClose, onRoomCreated }) {
                 {error}
               </Alert>
             )}
+            {queuedNotice && (
+              <Alert severity="warning" sx={{ borderRadius: 2 }}>
+                {queuedNotice}
+              </Alert>
+            )}
 
             {/* Room Code */}
             <TextField
@@ -193,7 +212,13 @@ export default function CreateRoomModal({ open, onClose, onRoomCreated }) {
               placeholder="https://docs.google.com/forms/d/e/.../viewform"
               value={formData.examUrl}
               onChange={(e) => setFormData({ ...formData, examUrl: e.target.value })}
-              helperText="ลิงก์นี้จะถูกนำไปฝังแสดงผลในหน้าจอสอบแบบเต็มจอ (Secure Shell)"
+              helperText={
+                isForm
+                  ? hasPrefillPlaceholder(formData.examUrl)
+                    ? '✓ Google Form พร้อมกรอกรหัสและชื่อนักศึกษาให้อัตโนมัติ'
+                    : 'Google Form: แนะนำใช้ "ลิงก์ที่กรอกไว้ล่วงหน้า" โดยพิมพ์ {studentId} และ {studentName} ในช่องคำตอบ'
+                  : 'รองรับ Google Form, Google Drive, Microsoft Forms หรือเว็บไซต์ที่อนุญาตให้ฝัง'
+              }
               InputProps={{
                 sx: { fontFamily: 'monospace', fontSize: '0.85rem' },
                 startAdornment: (
@@ -249,6 +274,27 @@ export default function CreateRoomModal({ open, onClose, onRoomCreated }) {
                 }}
               />
             </Box>
+
+            {isForm && (
+              <Box sx={{ p: 1.5, borderRadius: 2, border: '1px solid #e9d5ff', bgcolor: '#faf5ff' }}>
+                <FormControlLabel
+                  control={
+                    <Switch
+                      checked={formData.formAutoUnlock}
+                      onChange={(e) => setFormData({ ...formData, formAutoUnlock: e.target.checked })}
+                    />
+                  }
+                  label={
+                    <Box>
+                      <Typography variant="body2" sx={{ fontWeight: 700 }}>ปลดล็อกอัตโนมัติเมื่อนักศึกษาส่ง Google Form</Typography>
+                      <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+                        ใช้งานได้หลังติดตั้งสคริปต์ในฟอร์ม (เมนู “จัดการห้องสอบ” → ปุ่ม Google Form)
+                      </Typography>
+                    </Box>
+                  }
+                />
+              </Box>
+            )}
           </Stack>
         </DialogContent>
 

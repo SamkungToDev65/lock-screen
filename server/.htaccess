@@ -3,3 +3,16 @@
 
 Options -Indexes
 DirectoryIndex index.php
+
+# Pass the "Authorization: Bearer <token>" header through to PHP (CGI/FPM strip it otherwise)
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+</IfModule>
+SetEnvIf Authorization "(.*)" HTTP_AUTHORIZATION=$1
+
+# Never serve config, upgrade helpers, SQL or backups directly
+<FilesMatch "^(config(\.example)?\.php|schema_upgrade\.php|maintenance\.php|.*\.sql(\.gz)?)$">
+    Require all denied
+</FilesMatch>

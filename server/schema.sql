@@ -38,6 +38,8 @@ CREATE TABLE IF NOT EXISTS `rooms` (
   `exit_pin` VARCHAR(50) NOT NULL DEFAULT '1234',
   `max_violations` INT(11) NOT NULL DEFAULT 3,
   `status` VARCHAR(20) NOT NULL DEFAULT 'ACTIVE',
+  `form_secret` VARCHAR(64) NULL DEFAULT NULL,
+  `form_auto_unlock` TINYINT(1) NOT NULL DEFAULT 0,
   `created_at` DATETIME NULL DEFAULT NULL,
   `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
@@ -57,6 +59,8 @@ CREATE TABLE IF NOT EXISTS `students` (
   `violations` INT(11) NOT NULL DEFAULT 0,
   `last_ping` DATETIME NULL DEFAULT NULL,
   `submitted_at` DATETIME DEFAULT NULL,
+  `form_submitted_at` DATETIME NULL DEFAULT NULL,
+  `form_response_id` VARCHAR(191) NULL DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `uk_room_student` (`room_code`, `student_id`),
   KEY `idx_room_code` (`room_code`),
@@ -76,23 +80,23 @@ CREATE TABLE IF NOT EXISTS `logs` (
   `details` TEXT DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `idx_room_code` (`room_code`),
-  KEY `idx_timestamp` (`timestamp`)
+  KEY `idx_timestamp` (`timestamp`),
+  KEY `idx_room_id` (`room_code`, `id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
--- Initial Seed Data: ข้อมูลเริ่มต้นสำหรับทดสอบระบบ
+-- 5. Table: admin_sessions (token การเข้าสู่ระบบของอาจารย์ เก็บเฉพาะ SHA-256)
 -- --------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `admin_sessions` (
+  `token_hash` CHAR(64) NOT NULL,
+  `admin_id` INT(11) NOT NULL,
+  `created_at` DATETIME NOT NULL,
+  `expires_at` DATETIME NOT NULL,
+  `user_agent` VARCHAR(255) NULL DEFAULT NULL,
+  PRIMARY KEY (`token_hash`),
+  KEY `idx_admin` (`admin_id`),
+  KEY `idx_expires` (`expires_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Initial Admins
-INSERT INTO `admins` (`username`, `password`, `name`, `role`, `department`, `avatar`, `status`)
-VALUES 
-  ('thanakorn.sammer@gmail.com', 'password123', 'Thanakorn Sammer', 'ผู้ดูแลระบบสูงสุด', 'สำนักวิทยบริการและเทคโนโลยีสารสนเทศ', '', 'ACTIVE'),
-  ('teacher@exam.edu', 'password123', 'ผศ.ดร. นภัสสร วงศ์พัฒนา', 'อาจารย์ผู้สอนประจำวิชา', 'สาขาวิชาวิทยาการคอมพิวเตอร์', 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150&auto=format&fit=crop&q=80', 'ACTIVE'),
-  ('admin@exam.edu', 'admin123', 'ดร. กิตติศักดิ์ ธรรมวิวัฒน์', 'หัวหน้าฝ่ายวัดผลและประเมินผล', 'สำนักส่งเสริมวิชาการและการสอบ', 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80', 'ACTIVE')
-ON DUPLICATE KEY UPDATE `name` = VALUES(`name`);
-
--- Initial Demo Room
-INSERT INTO `rooms` (`room_code`, `title`, `exam_url`, `exit_pin`, `max_violations`, `status`, `created_at`)
-VALUES 
-  ('CS101', 'การเขียนโปรแกรมคอมพิวเตอร์เบื้องต้น (Midterm Exam)', 'https://forms.gle/KUdRrgSRwybbnDVV6', '9988', 3, 'ACTIVE', NOW())
-ON DUPLICATE KEY UPDATE `title` = VALUES(`title`);
+-- ไม่มีข้อมูลตัวอย่างในไฟล์นี้: สร้างผู้ดูแลระบบคนแรกด้วย migrate.php
+-- ข้อมูลทดลองอยู่ใน demo_seed.sql (ห้ามใช้บนเซิร์ฟเวอร์จริง)

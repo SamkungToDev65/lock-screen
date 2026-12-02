@@ -1,0 +1,85 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  frontend:
+    name: Frontend (lint + build)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+
+  api:
+    name: API (PHP + MariaDB)
+    runs-on: ubuntu-latest
+    services:
+      mariadb:
+        image: mariadb:10.6
+        env:
+          MARIADB_ROOT_PASSWORD: root
+          MARIADB_DATABASE: sammlocker
+          MARIADB_USER: sammlocker
+          MARIADB_PASSWORD: ci-db-password
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    env:
+      DB_HOST: 127.0.0.1
+      DB_PORT: '3306'
+      DB_NAME: sammlocker
+      DB_USER: sammlocker
+      DB_PASS: ci-db-password
+      API_URL: http://127.0.0.1:8765/index.php
+      ADMIN_EMAIL: ci@example.com
+      ADMIN_PASSWORD: ci-password
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '7.4' # oldest version the production server supports
+          extensions: pdo_mysql, curl, zlib
+          coverage: none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: PHP syntax check
+        run: for f in server/*.php; do php -l "$f"; done
+
+      - name: Create schema and CI admin
+        run: |
+          sed 's/`sammlocker`/`'"$DB_NAME"'`/g' server/schema.sql \
+            | mysql -h "$DB_HOST" -P "$DB_PORT" -uroot -proot
+          # plain-text on purpose: the test also checks the upgrade to bcrypt
+          mysql -h "$DB_HOST" -P "$DB_PORT" -uroot -proot "$DB_NAME" \
+            -e "INSERT INTO admins (username, password, name) VALUES ('$ADMIN_EMAIL', '$ADMIN_PASSWORD', 'CI Teacher')"
+
+      - name: Start API (uses config.example.php + env vars)
+        run: |
+          php -S 127.0.0.1:8765 -t server > php-server.log 2>&1 &
+          for i in $(seq 1 20); do curl -sf "$API_URL?action=ping" && break; sleep 0.5; done
+
+      - name: API tests
+        run: node --test server/tests/api.test.mjs
+
+      - name: Password stored as bcrypt after first login
+        run: |
+          mysql -h "$DB_HOST" -P "$DB_PORT" -uroot -proot "$DB_NAME" -N \
+            -e "SELECT password FROM admins WHERE username='$ADMIN_EMAIL'" | grep -q '^\$2y\$'
+
+      - name: Maintenance script (dry run)
+        run: php server/maintenance.php --dry-run
+
+      - name: Server log
+        if: failure()
+        run: cat php-server.log
