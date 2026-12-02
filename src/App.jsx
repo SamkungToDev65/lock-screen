@@ -151,9 +151,6 @@ function AppContent() {
 
   const handleSelectAdminTab = (tabId) => {
     setAdminTab(tabId);
-    if (tabId === 'settings') {
-      setModalSettings(true);
-    }
   };
 
   const handleRoomCreated = (newRoom) => {
@@ -205,10 +202,14 @@ function AppContent() {
     );
   }
 
-  // 2. AUTHENTICATED ADMIN / TEACHER PORTAL (Matching Image 1 Master UI)
+  // 2. AUTHENTICATED ADMIN / TEACHER PORTAL
   if (isAuthenticated && (currentView === 'dashboard' || currentView === 'admin')) {
     return (
       <Box sx={{ display: 'flex', minHeight: '100vh', backgroundColor: '#f8fafc' }}>
+        <a href="#main-content" className="skip-link">
+          ข้ามไปยังเนื้อหาหลัก
+        </a>
+
         {/* Desktop Sidebar (Sticky 100vh full height on md and up) */}
         <Box
           sx={{
@@ -237,8 +238,8 @@ function AppContent() {
           PaperProps={{
             sx: {
               border: 'none',
-              background: 'linear-gradient(180deg, #07153b 0%, #0a2052 50%, #061536 100%)',
-              width: 270,
+              backgroundColor: '#0f172a',
+              width: 264,
             },
           }}
         >
@@ -265,11 +266,12 @@ function AppContent() {
           <AdminTopbar
             title={getAdminTabTitle()}
             onOpenSettings={() => setModalSettings(true)}
+            onOpenGuide={() => setModalGuide(true)}
             onToggleMobileSidebar={() => setMobileDrawerOpen((prev) => !prev)}
           />
 
           {/* Dynamic Content based on selected sidebar tab */}
-          <Box component="main" sx={{ flex: 1 }}>
+          <Box component="main" id="main-content" tabIndex={-1} sx={{ flex: 1, outline: 'none' }}>
             {adminTab === 'dashboard' && (
               <TeacherDashboard
                 onOpenCreateRoom={() => setModalCreateRoom(true)}

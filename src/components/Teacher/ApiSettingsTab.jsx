@@ -54,17 +54,28 @@ export default function ApiSettingsTab() {
           <Chip
             label="MariaDB 5.5 / PHP 7.4"
             size="small"
-            color="success"
-            sx={{ mt: 1.5, fontWeight: 700 }}
+            sx={{
+              mt: 1.5,
+              fontWeight: 700,
+              backgroundColor: '#dcfce7',
+              color: '#166534',
+              border: '1px solid #86efac',
+            }}
           />
         </Box>
 
         <Box>
-          <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 1 }}>
+          <Typography
+            component="label"
+            htmlFor="api-endpoint-url"
+            variant="subtitle2"
+            sx={{ fontWeight: 700, mb: 1, display: 'block' }}
+          >
             API Endpoint URL:
           </Typography>
           <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5}>
             <TextField
+              id="api-endpoint-url"
               fullWidth
               size="small"
               placeholder="https://dashboard.bcnlp.ac.th/api/SammLocker/index.php"

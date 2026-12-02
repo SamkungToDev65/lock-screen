@@ -78,7 +78,8 @@ export default function StudentsTab({ students, rooms, loading, onReset, onForce
             size="small"
             value={selectedRoomFilter}
             onChange={(e) => setSelectedRoomFilter(e.target.value)}
-            sx={{ minWidth: 160, width: { xs: '100%', sm: 'auto' }, fontSize: '0.85rem', fontWeight: 600 }}
+            inputProps={{ 'aria-label': 'กรองตามห้องสอบ' }}
+            sx={{ minWidth: 180, width: { xs: '100%', sm: 'auto' }, fontSize: '0.875rem', fontWeight: 600 }}
           >
             <MenuItem value="ALL">ห้องสอบทั้งหมด</MenuItem>
             {rooms.map((r) => (
@@ -94,27 +95,28 @@ export default function StudentsTab({ students, rooms, loading, onReset, onForce
             placeholder="ค้นหารหัส หรือ ชื่อ..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
+            inputProps={{ 'aria-label': 'ค้นหารหัสหรือชื่อนักศึกษา' }}
             InputProps={{
-              startAdornment: <Search className="w-4 h-4 text-slate-400 mr-1" />,
+              startAdornment: <Search className="w-4 h-4 text-slate-500 mr-1.5" aria-hidden="true" />,
             }}
-            sx={{ width: { xs: '100%', sm: 220 } }}
+            sx={{ width: { xs: '100%', sm: 240 } }}
           />
         </Stack>
       </Box>
 
       {/* DESKTOP TABLE VIEW */}
       <Box sx={{ display: { xs: 'none', md: 'block' } }}>
-        <TableContainer component={Paper} elevation={1} sx={{ borderRadius: 3, border: '1px solid #e2e8f0' }}>
-          <Table>
-            <TableHead sx={{ backgroundColor: '#f8fafc' }}>
+        <TableContainer component={Paper} elevation={1} sx={{ borderRadius: 3.5, border: '1px solid #e2e8f0' }}>
+          <Table aria-label="ตารางควบคุมเซสชันนักศึกษา">
+            <TableHead>
               <TableRow>
-                <TableCell sx={{ fontWeight: 700 }}>ห้องสอบ</TableCell>
-                <TableCell sx={{ fontWeight: 700 }}>รหัสนักศึกษา</TableCell>
-                <TableCell sx={{ fontWeight: 700 }}>ชื่อ - นามสกุล</TableCell>
-                <TableCell sx={{ fontWeight: 700 }}>สถานะ</TableCell>
-                <TableCell sx={{ fontWeight: 700, textAlign: 'center' }}>หลุดจอ (ครั้ง)</TableCell>
-                <TableCell sx={{ fontWeight: 700 }}>เข้าสอบเมื่อ</TableCell>
-                <TableCell sx={{ fontWeight: 700, textAlign: 'center' }}>คำสั่งควบคุม (Teacher Actions)</TableCell>
+                <TableCell scope="col">ห้องสอบ</TableCell>
+                <TableCell scope="col">รหัสนักศึกษา</TableCell>
+                <TableCell scope="col">ชื่อ - นามสกุล</TableCell>
+                <TableCell scope="col">สถานะ</TableCell>
+                <TableCell scope="col" sx={{ textAlign: 'center' }}>หลุดจอ</TableCell>
+                <TableCell scope="col">เข้าสอบเมื่อ</TableCell>
+                <TableCell scope="col" sx={{ textAlign: 'center' }}>คำสั่งควบคุม</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
@@ -137,20 +139,20 @@ export default function StudentsTab({ students, rooms, loading, onReset, onForce
                 ))
               ) : filteredStudents.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={7} sx={{ textAlign: 'center', py: 6, color: 'text.secondary' }}>
+                  <TableCell colSpan={7} sx={{ textAlign: 'center', py: 7, color: 'text.secondary' }}>
                     ไม่พบข้อมูลนักศึกษาตามเงื่อนไขที่เลือก
                   </TableCell>
                 </TableRow>
               ) : (
                 paginatedStudents.map((s) => (
                   <TableRow key={s.studentId + s.roomCode} hover>
-                    <TableCell sx={{ fontFamily: 'monospace', fontWeight: 700 }}>
+                    <TableCell sx={{ fontFamily: 'monospace', fontWeight: 700, whiteSpace: 'nowrap' }}>
                       {s.roomCode}
                     </TableCell>
-                    <TableCell sx={{ fontFamily: 'monospace', fontWeight: 800, color: 'text.primary' }}>
+                    <TableCell sx={{ fontFamily: 'monospace', fontWeight: 800, color: 'text.primary', whiteSpace: 'nowrap' }}>
                       {s.studentId}
                     </TableCell>
-                    <TableCell sx={{ fontWeight: 600 }}>
+                    <TableCell sx={{ fontWeight: 700 }}>
                       {s.studentName}
                     </TableCell>
                     <TableCell>
@@ -159,38 +161,46 @@ export default function StudentsTab({ students, rooms, loading, onReset, onForce
                           s.status === 'ACTIVE'
                             ? 'ปกติ (ในจอ)'
                             : s.status === 'LEFT_FULLSCREEN'
-                            ? 'หลุด Fullscreen!'
+                            ? 'หลุดเต็มจอ'
                             : s.status === 'TAB_SWITCH' || s.status === 'BLUR'
-                            ? 'สลับแท็บ / ยุบจอ!'
+                            ? 'สลับแท็บ / ยุบจอ'
                             : s.status === 'SUBMITTED'
                             ? 'ส่งข้อสอบแล้ว'
                             : s.status
                         }
                         size="small"
-                        color={
-                          s.status === 'ACTIVE'
-                            ? 'success'
-                            : s.status === 'SUBMITTED'
-                            ? 'primary'
-                            : 'error'
-                        }
-                        sx={{ fontWeight: 700 }}
+                        sx={{
+                          fontWeight: 700,
+                          backgroundColor:
+                            s.status === 'ACTIVE' ? '#dcfce7' : s.status === 'SUBMITTED' ? '#dbeafe' : '#fee2e2',
+                          color:
+                            s.status === 'ACTIVE' ? '#166534' : s.status === 'SUBMITTED' ? '#1e40af' : '#991b1b',
+                          border: `1px solid ${
+                            s.status === 'ACTIVE' ? '#86efac' : s.status === 'SUBMITTED' ? '#93c5fd' : '#fca5a5'
+                          }`,
+                        }}
                       />
                     </TableCell>
-                    <TableCell sx={{ textAlign: 'center' }}>
+                    <TableCell sx={{ textAlign: 'center', whiteSpace: 'nowrap' }}>
                       {s.violations > 0 ? (
                         <Chip
                           label={`${s.violations} ครั้ง`}
                           size="small"
-                          color="error"
-                          variant="outlined"
-                          sx={{ fontWeight: 800, fontFamily: 'monospace' }}
+                          sx={{
+                            fontWeight: 800,
+                            fontFamily: 'monospace',
+                            backgroundColor: '#fee2e2',
+                            color: '#991b1b',
+                            border: '1px solid #fca5a5',
+                          }}
                         />
                       ) : (
-                        <span className="text-slate-400 font-mono text-xs">0</span>
+                        <Typography component="span" sx={{ color: '#475569', fontFamily: 'monospace', fontSize: '0.85rem', fontWeight: 600 }}>
+                          0 ครั้ง
+                        </Typography>
                       )}
                     </TableCell>
-                    <TableCell sx={{ fontSize: '0.75rem', fontFamily: 'monospace', color: 'text.secondary' }}>
+                    <TableCell sx={{ fontSize: '0.82rem', fontFamily: 'monospace', color: 'text.secondary', whiteSpace: 'nowrap' }}>
                       {s.joinedAt || '-'}
                     </TableCell>
                     <TableCell sx={{ textAlign: 'center' }}>
@@ -200,8 +210,7 @@ export default function StudentsTab({ students, rooms, loading, onReset, onForce
                           variant="outlined"
                           color="warning"
                           onClick={() => onReset(s.roomCode, s.studentId)}
-                          startIcon={<RotateCcw className="w-3.5 h-3.5" />}
-                          sx={{ fontSize: '0.75rem', fontWeight: 700, borderRadius: 2 }}
+                          startIcon={<RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />}
                         >
                           ล้างเตือน
                         </Button>
@@ -211,8 +220,7 @@ export default function StudentsTab({ students, rooms, loading, onReset, onForce
                           color="primary"
                           disabled={s.status === 'SUBMITTED'}
                           onClick={() => onForceSubmit(s.roomCode, s.studentId)}
-                          startIcon={<CheckCircle className="w-3.5 h-3.5" />}
-                          sx={{ fontSize: '0.75rem', fontWeight: 700, borderRadius: 2 }}
+                          startIcon={<CheckCircle className="w-3.5 h-3.5" aria-hidden="true" />}
                         >
                           ส่งข้อสอบแทน
                         </Button>

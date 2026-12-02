@@ -64,16 +64,16 @@ export default function AuditLogsTab({ logs, rooms, loading, onClearLogs }) {
 
       {/* DESKTOP TABLE VIEW */}
       <Box sx={{ display: { xs: 'none', md: 'block' } }}>
-        <TableContainer component={Paper} elevation={1} sx={{ borderRadius: 3, border: '1px solid #e2e8f0', maxHeight: 600 }}>
-          <Table stickyHeader>
-            <TableHead sx={{ backgroundColor: '#f8fafc' }}>
+        <TableContainer component={Paper} elevation={1} sx={{ borderRadius: 3.5, border: '1px solid #e2e8f0', maxHeight: 600 }}>
+          <Table stickyHeader aria-label="ตารางประวัติเหตุการณ์ความปลอดภัย">
+            <TableHead>
               <TableRow>
-                <TableCell sx={{ fontWeight: 700 }}>วันและเวลา</TableCell>
-                <TableCell sx={{ fontWeight: 700 }}>ห้องสอบ</TableCell>
-                <TableCell sx={{ fontWeight: 700 }}>รหัสนักศึกษา</TableCell>
-                <TableCell sx={{ fontWeight: 700 }}>ชื่อนักศึกษา</TableCell>
-                <TableCell sx={{ fontWeight: 700 }}>ประเภทเหตุการณ์</TableCell>
-                <TableCell sx={{ fontWeight: 700 }}>รายละเอียดเพิ่มเติม</TableCell>
+                <TableCell scope="col">วันและเวลา</TableCell>
+                <TableCell scope="col">ห้องสอบ</TableCell>
+                <TableCell scope="col">รหัสนักศึกษา</TableCell>
+                <TableCell scope="col">ชื่อนักศึกษา</TableCell>
+                <TableCell scope="col">ประเภทเหตุการณ์</TableCell>
+                <TableCell scope="col">รายละเอียดเพิ่มเติม</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
@@ -90,7 +90,7 @@ export default function AuditLogsTab({ logs, rooms, loading, onClearLogs }) {
                 ))
               ) : logs.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={6} sx={{ textAlign: 'center', py: 6, color: 'text.secondary' }}>
+                  <TableCell colSpan={6} sx={{ textAlign: 'center', py: 7, color: 'text.secondary' }}>
                     ยังไม่มีประวัติเหตุการณ์
                   </TableCell>
                 </TableRow>
@@ -103,28 +103,32 @@ export default function AuditLogsTab({ logs, rooms, loading, onClearLogs }) {
                     log.eventType === 'EXIT_PIN_FAILED';
 
                   return (
-                    <TableRow key={index} hover sx={{ backgroundColor: isAlert ? 'rgba(254, 242, 242, 0.4)' : undefined }}>
-                      <TableCell sx={{ fontSize: '0.75rem', fontFamily: 'monospace', color: 'text.secondary' }}>
+                    <TableRow key={index} hover sx={{ backgroundColor: isAlert ? '#fff5f5' : undefined }}>
+                      <TableCell sx={{ fontSize: '0.82rem', fontFamily: 'monospace', color: 'text.secondary', whiteSpace: 'nowrap' }}>
                         {log.timestamp}
                       </TableCell>
-                      <TableCell sx={{ fontFamily: 'monospace', fontWeight: 700 }}>
+                      <TableCell sx={{ fontFamily: 'monospace', fontWeight: 700, whiteSpace: 'nowrap' }}>
                         {log.roomCode}
                       </TableCell>
-                      <TableCell sx={{ fontFamily: 'monospace', fontWeight: 800 }}>
+                      <TableCell sx={{ fontFamily: 'monospace', fontWeight: 800, whiteSpace: 'nowrap' }}>
                         {log.studentId}
                       </TableCell>
-                      <TableCell sx={{ fontWeight: 600 }}>
+                      <TableCell sx={{ fontWeight: 700 }}>
                         {log.studentName}
                       </TableCell>
                       <TableCell>
                         <Chip
                           label={log.eventType}
                           size="small"
-                          color={isAlert ? 'error' : log.eventType === 'SUBMITTED' ? 'primary' : 'default'}
-                          sx={{ fontWeight: 700, fontSize: '0.7rem' }}
+                          sx={{
+                            fontWeight: 700,
+                            backgroundColor: isAlert ? '#fee2e2' : log.eventType === 'SUBMITTED' ? '#dbeafe' : '#f1f5f9',
+                            color: isAlert ? '#991b1b' : log.eventType === 'SUBMITTED' ? '#1e40af' : '#334155',
+                            border: `1px solid ${isAlert ? '#fca5a5' : log.eventType === 'SUBMITTED' ? '#93c5fd' : '#cbd5e1'}`,
+                          }}
                         />
                       </TableCell>
-                      <TableCell sx={{ fontSize: '0.8rem', color: 'text.secondary' }}>
+                      <TableCell sx={{ fontSize: '0.85rem', color: '#334155' }}>
                         {log.details || '-'}
                       </TableCell>
                     </TableRow>

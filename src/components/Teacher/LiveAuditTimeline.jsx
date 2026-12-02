@@ -11,6 +11,8 @@ import {
   Skeleton,
   Tooltip,
   Fade,
+  Button,
+  ButtonBase,
 } from '@mui/material';
 import {
   ShieldAlert,
@@ -28,184 +30,115 @@ import {
   ArrowUp,
   Copy,
   Check,
-  Filter,
 } from 'lucide-react';
 
-// Configuration mapping for event types
+// WCAG AA high-contrast event configuration
 const EVENT_CONFIG = {
   LEFT_FULLSCREEN: {
     category: 'VIOLATION',
-    severity: 'danger',
-    title: 'หลุดโหมดเต็มหน้าจอ (Left Fullscreen)',
-    shortLabel: 'หลุดเต็มจอ',
+    title: 'หลุดโหมดเต็มหน้าจอ',
     icon: ShieldAlert,
-    nodeBg: '#fee2e2',
-    nodeBorder: '#ef4444',
-    nodeColor: '#dc2626',
-    cardBorder: '#fca5a5',
-    cardBg: '#fffbfb',
-    badgeBg: '#fef2f2',
+    badgeBg: '#fee2e2',
     badgeText: '#991b1b',
-    accentColor: '#dc2626',
+    badgeBorder: '#fca5a5',
+    accentColor: '#b91c1c',
   },
   TAB_SWITCH: {
     category: 'VIOLATION',
-    severity: 'warning',
-    title: 'สลับหน้าต่าง / ยุบจอ (Tab Switch)',
-    shortLabel: 'สลับหน้าต่าง / ยุบจอ',
+    title: 'สลับหน้าต่าง / ยุบจอ',
     icon: AlertTriangle,
-    nodeBg: '#ffedd5',
-    nodeBorder: '#f97316',
-    nodeColor: '#c2410c',
-    cardBorder: '#fdba74',
-    cardBg: '#fffdfa',
-    badgeBg: '#fff7ed',
+    badgeBg: '#ffedd5',
     badgeText: '#9a3412',
-    accentColor: '#ea580c',
+    badgeBorder: '#fdba74',
+    accentColor: '#c2410c',
   },
   BLUR: {
     category: 'VIOLATION',
-    severity: 'warning',
-    title: 'หน้าต่างสอบหลุดโฟกัส (Window Blur)',
-    shortLabel: 'หลุดโฟกัสหน้าต่าง',
+    title: 'หน้าต่างสอบหลุดโฟกัส',
     icon: EyeOff,
-    nodeBg: '#fef3c7',
-    nodeBorder: '#f59e0b',
-    nodeColor: '#b45309',
-    cardBorder: '#fcd34d',
-    cardBg: '#fffdf5',
-    badgeBg: '#fffbeb',
+    badgeBg: '#fef3c7',
     badgeText: '#92400e',
-    accentColor: '#d97706',
+    badgeBorder: '#fcd34d',
+    accentColor: '#b45309',
   },
   EXIT_PIN_FAILED: {
     category: 'VIOLATION',
-    severity: 'danger',
     title: 'รหัส Exit PIN ไม่ถูกต้อง',
-    shortLabel: 'รหัส Exit PIN ผิด',
     icon: KeyRound,
-    nodeBg: '#fee2e2',
-    nodeBorder: '#e11d48',
-    nodeColor: '#be123c',
-    cardBorder: '#fda4af',
-    cardBg: '#fffafa',
-    badgeBg: '#fff1f2',
-    badgeText: '#9f1239',
-    accentColor: '#e11d48',
+    badgeBg: '#fee2e2',
+    badgeText: '#991b1b',
+    badgeBorder: '#fca5a5',
+    accentColor: '#b91c1c',
   },
   SUBMITTED: {
     category: 'SUBMISSION',
-    severity: 'success',
     title: 'ส่งข้อสอบสำเร็จและปลดล็อก',
-    shortLabel: 'ส่งข้อสอบสำเร็จ',
     icon: CheckCircle2,
-    nodeBg: '#dcfce7',
-    nodeBorder: '#22c55e',
-    nodeColor: '#15803d',
-    cardBorder: '#86efac',
-    cardBg: '#f0fdf4',
-    badgeBg: '#ecfdf5',
+    badgeBg: '#dcfce7',
     badgeText: '#166534',
-    accentColor: '#16a34a',
+    badgeBorder: '#86efac',
+    accentColor: '#15803d',
   },
   FORCE_SUBMITTED: {
     category: 'SUBMISSION',
-    severity: 'info',
-    title: 'อาจารย์สั่งส่งข้อสอบแทน (Force Submit)',
-    shortLabel: 'ส่งแทนโดยอาจารย์',
+    title: 'อาจารย์สั่งส่งข้อสอบแทน',
     icon: LogOut,
-    nodeBg: '#ede9fe',
-    nodeBorder: '#8b5cf6',
-    nodeColor: '#6d28d9',
-    cardBorder: '#c4b5fd',
-    cardBg: '#faf5ff',
-    badgeBg: '#f5f3ff',
-    badgeText: '#5b21b6',
-    accentColor: '#7c3aed',
+    badgeBg: '#f3e8ff',
+    badgeText: '#6b21a8',
+    badgeBorder: '#d8b4fe',
+    accentColor: '#7e22ce',
   },
   FORM_SUBMITTED: {
     category: 'SUBMISSION',
-    severity: 'success',
     title: 'ส่งคำตอบ Google Form แล้ว',
-    shortLabel: 'ส่งฟอร์มแล้ว',
     icon: CheckCircle2,
-    nodeBg: '#dcfce7',
-    nodeBorder: '#22c55e',
-    nodeColor: '#15803d',
-    cardBorder: '#86efac',
-    cardBg: '#f0fdf4',
-    badgeBg: '#ecfdf5',
+    badgeBg: '#dcfce7',
     badgeText: '#166534',
-    accentColor: '#16a34a',
+    badgeBorder: '#86efac',
+    accentColor: '#15803d',
   },
   FORM_SUBMITTED_UNMATCHED: {
     category: 'SYSTEM',
-    severity: 'warning',
     title: 'ได้รับคำตอบ Google Form แต่จับคู่นักศึกษาไม่ได้',
-    shortLabel: 'ฟอร์มไม่ตรงผู้สอบ',
     icon: AlertTriangle,
-    nodeBg: '#fef3c7',
-    nodeBorder: '#f59e0b',
-    nodeColor: '#b45309',
-    cardBorder: '#fcd34d',
-    cardBg: '#fffbeb',
     badgeBg: '#fef3c7',
     badgeText: '#92400e',
-    accentColor: '#d97706',
+    badgeBorder: '#fcd34d',
+    accentColor: '#b45309',
   },
   RESET_WARNING: {
     category: 'SYSTEM',
-    severity: 'info',
     title: 'ล้างประวัติการเตือนและรีเซ็ต',
-    shortLabel: 'ล้างการเตือน',
     icon: RotateCcw,
-    nodeBg: '#e0e7ff',
-    nodeBorder: '#6366f1',
-    nodeColor: '#4338ca',
-    cardBorder: '#a5b4fc',
-    cardBg: '#f5f7ff',
-    badgeBg: '#eef2ff',
+    badgeBg: '#e0e7ff',
     badgeText: '#3730a3',
-    accentColor: '#4f46e5',
+    badgeBorder: '#a5b4fc',
+    accentColor: '#4338ca',
   },
   STUDENT_JOINED: {
     category: 'JOIN',
-    severity: 'info',
-    title: 'เข้าสู่ห้องสอบ (Joined Room)',
-    shortLabel: 'เข้าห้องสอบ',
+    title: 'เข้าสู่ห้องสอบ',
     icon: UserPlus,
-    nodeBg: '#e0f2fe',
-    nodeBorder: '#0ea5e9',
-    nodeColor: '#0369a1',
-    cardBorder: '#bae6fd',
-    cardBg: '#f0f9ff',
-    badgeBg: '#f0f9ff',
+    badgeBg: '#e0f2fe',
     badgeText: '#075985',
-    accentColor: '#0284c7',
+    badgeBorder: '#7dd3fc',
+    accentColor: '#0369a1',
   },
 };
 
 const DEFAULT_CONFIG = {
   category: 'OTHER',
-  severity: 'default',
   title: 'บันทึกเหตุการณ์',
-  shortLabel: 'เหตุการณ์',
   icon: Activity,
-  nodeBg: '#f1f5f9',
-  nodeBorder: '#94a3b8',
-  nodeColor: '#475569',
-  cardBorder: '#e2e8f0',
-  cardBg: '#ffffff',
-  badgeBg: '#f8fafc',
+  badgeBg: '#f1f5f9',
   badgeText: '#334155',
-  accentColor: '#64748b',
+  badgeBorder: '#cbd5e1',
+  accentColor: '#475569',
 };
 
-// Robust timestamp parser & relative time calculator
 function parseTime(ts) {
   if (!ts) return { time: '--:--', full: '', relative: '' };
 
-  // If MySQL format "YYYY-MM-DD HH:mm:ss"
   if (typeof ts === 'string' && /^\d{4}-\d{2}-\d{2}/.test(ts)) {
     const d = new Date(ts.replace(' ', 'T'));
     if (!isNaN(d.getTime())) {
@@ -228,7 +161,6 @@ function parseTime(ts) {
     }
   }
 
-  // If Thai format string e.g. "5/11/2569, 21:58:00"
   const match = String(ts).match(/(\d{1,2}:\d{2}(?::\d{2})?)/);
   if (match) {
     return { time: match[1], full: String(ts), relative: '' };
@@ -238,39 +170,36 @@ function parseTime(ts) {
 }
 
 export default function LiveAuditTimeline({ logs = [], loading = false }) {
-  const [activeFilter, setActiveFilter] = useState('ALL'); // 'ALL' | 'VIOLATION' | 'SUBMISSION' | 'JOIN'
+  const [activeFilter, setActiveFilter] = useState('ALL');
   const [searchQuery, setSearchQuery] = useState('');
   const [copiedId, setCopiedId] = useState(null);
   const [showScrollTop, setShowScrollTop] = useState(false);
   const scrollContainerRef = useRef(null);
 
-  // Filter & Search Logic
   const filteredLogs = useMemo(() => {
     return logs.filter((log) => {
       const cfg = EVENT_CONFIG[log.eventType] || DEFAULT_CONFIG;
 
-      // Filter by category
       if (activeFilter !== 'ALL') {
         if (activeFilter === 'VIOLATION' && cfg.category !== 'VIOLATION') return false;
         if (activeFilter === 'SUBMISSION' && cfg.category !== 'SUBMISSION') return false;
         if (activeFilter === 'JOIN' && cfg.category !== 'JOIN') return false;
       }
 
-      // Search query filter (matches student name, student ID, or details)
       if (searchQuery.trim()) {
         const query = searchQuery.toLowerCase().trim();
-        const studentIdMatch = (log.studentId || '').toLowerCase().includes(query);
-        const nameMatch = (log.studentName || '').toLowerCase().includes(query);
-        const detailsMatch = (log.details || '').toLowerCase().includes(query);
-        const labelMatch = (cfg.shortLabel || '').toLowerCase().includes(query);
-        return studentIdMatch || nameMatch || detailsMatch || labelMatch;
+        return (
+          (log.studentId || '').toLowerCase().includes(query) ||
+          (log.studentName || '').toLowerCase().includes(query) ||
+          (log.details || '').toLowerCase().includes(query) ||
+          (cfg.title || '').toLowerCase().includes(query)
+        );
       }
 
       return true;
     });
   }, [logs, activeFilter, searchQuery]);
 
-  // Counts for pills
   const counts = useMemo(() => {
     let violations = 0;
     let submissions = 0;
@@ -286,7 +215,6 @@ export default function LiveAuditTimeline({ logs = [], loading = false }) {
     return { total: logs.length, violations, submissions, joins };
   }, [logs]);
 
-  // Handle scroll detection for "Scroll to top" button
   const handleScroll = () => {
     if (scrollContainerRef.current) {
       setShowScrollTop(scrollContainerRef.current.scrollTop > 200);
@@ -306,329 +234,205 @@ export default function LiveAuditTimeline({ logs = [], loading = false }) {
     setTimeout(() => setCopiedId(null), 2000);
   };
 
+  const filterButtons = [
+    { id: 'ALL', label: `ทั้งหมด (${counts.total})` },
+    { id: 'VIOLATION', label: `การเตือน (${counts.violations})` },
+    { id: 'SUBMISSION', label: `ส่งข้อสอบ (${counts.submissions})` },
+    { id: 'JOIN', label: `เข้าห้อง (${counts.joins})` },
+  ];
+
   return (
     <Paper
+      component="section"
+      aria-label="เหตุการณ์สด (Live Audit Feed)"
       elevation={1}
       sx={{
         borderRadius: 3.5,
         border: '1px solid #e2e8f0',
         display: 'flex',
         flexDirection: 'column',
-        height: { xs: 'auto', md: 620 },
-        minHeight: { md: 620 },
         backgroundColor: '#ffffff',
         overflow: 'hidden',
-        boxShadow: '0 4px 16px -4px rgba(15, 23, 42, 0.05)',
       }}
     >
-      {/* 1. TOP HEADER WITH LIVE BEACON */}
-      <Box
-        sx={{
-          p: 2.2,
-          pb: 1.8,
-          borderBottom: '1px solid #e2e8f0',
-          backgroundColor: '#ffffff',
-        }}
-      >
-        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1 }}>
-          {/* Title & Live Pulse */}
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+      {/* Header */}
+      <Box sx={{ p: 2.5, borderBottom: '1px solid #e2e8f0', backgroundColor: '#ffffff' }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1.5, mb: 2 }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, minWidth: 0 }}>
             <Box
+              aria-hidden="true"
               sx={{
-                width: 36,
-                height: 36,
+                width: 40,
+                height: 40,
                 borderRadius: 2.5,
                 backgroundColor: '#eff6ff',
                 border: '1px solid #bfdbfe',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                color: '#2563eb',
+                color: '#1d4ed8',
+                flexShrink: 0,
               }}
             >
               <ShieldAlert className="w-5 h-5" />
             </Box>
-            <Box>
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                <Typography variant="subtitle1" sx={{ fontWeight: 800, color: '#0f172a', fontSize: '0.95rem' }}>
-                  เหตุการณ์สด (Live Audit Feed)
+            <Box sx={{ minWidth: 0 }}>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
+                <Typography component="h3" variant="subtitle1" sx={{ fontWeight: 800, color: 'text.primary' }}>
+                  เหตุการณ์สด
                 </Typography>
-                {/* Live pulsing radar dot */}
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.6, bgcolor: '#ecfdf5', px: 1, py: 0.2, borderRadius: 999, border: '1px solid #a7f3d0' }}>
-                  <Box sx={{ position: 'relative', width: 7, height: 7 }}>
-                    <Box
-                      sx={{
-                        position: 'absolute',
-                        width: '100%',
-                        height: '100%',
-                        borderRadius: '50%',
-                        backgroundColor: '#10b981',
-                        opacity: 0.8,
-                        animation: 'radarPulse 1.6s cubic-bezier(0, 0, 0.2, 1) infinite',
-                        '@keyframes radarPulse': {
-                          '70%, 100%': { transform: 'scale(2.5)', opacity: 0 },
-                        },
-                      }}
-                    />
-                    <Box
-                      sx={{
-                        width: 7,
-                        height: 7,
-                        borderRadius: '50%',
-                        backgroundColor: '#10b981',
-                      }}
-                    />
-                  </Box>
-                  <Typography sx={{ fontSize: '0.65rem', fontWeight: 800, color: '#059669', letterSpacing: '0.04em' }}>
-                    LIVE
-                  </Typography>
-                </Box>
+                <Chip
+                  label="LIVE"
+                  size="small"
+                  sx={{
+                    height: 22,
+                    fontSize: '0.72rem',
+                    fontWeight: 800,
+                    backgroundColor: '#dcfce7',
+                    color: '#166534',
+                    border: '1px solid #86efac',
+                  }}
+                />
               </Box>
-              <Typography variant="caption" sx={{ color: '#64748b', fontSize: '0.72rem' }}>
-                บันทึกการกระทำและตรวจจับความปลอดภัยแบบเรียลไทม์
+              <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block' }}>
+                บันทึกความปลอดภัยแบบเรียลไทม์
               </Typography>
             </Box>
           </Box>
 
-          {/* Alert pill counter if any violations exist */}
-          {counts.violations > 0 ? (
-            <Tooltip title="มีเหตุการณ์ตรวจพบการละเมิดกฎการสอบ">
-              <Chip
-                icon={<AlertTriangle className="w-3.5 h-3.5" style={{ color: '#dc2626' }} />}
-                label={`${counts.violations} เตือน`}
-                size="small"
-                sx={{
-                  backgroundColor: '#fef2f2',
-                  color: '#dc2626',
-                  border: '1px solid #fecaca',
-                  fontWeight: 800,
-                  fontSize: '0.75rem',
-                  fontFamily: 'monospace',
-                }}
-              />
-            </Tooltip>
-          ) : (
+          {counts.violations > 0 && (
             <Chip
-              label={`${counts.total} บันทึก`}
+              icon={<AlertTriangle className="w-3.5 h-3.5" aria-hidden="true" style={{ color: '#991b1b' }} />}
+              label={`${counts.violations} เตือน`}
               size="small"
               sx={{
-                backgroundColor: '#f8fafc',
-                color: '#475569',
-                border: '1px solid #e2e8f0',
-                fontWeight: 700,
-                fontSize: '0.72rem',
+                backgroundColor: '#fee2e2',
+                color: '#991b1b',
+                border: '1px solid #fca5a5',
+                fontWeight: 800,
                 fontFamily: 'monospace',
               }}
             />
           )}
         </Box>
 
-        {/* 2. FILTER SEGMENTS BAR */}
-        <Box sx={{ mt: 1.8, display: 'flex', alignItems: 'center', gap: 0.8, flexWrap: 'wrap' }}>
-          <Chip
-            label={`ทั้งหมด (${counts.total})`}
-            size="small"
-            clickable
-            onClick={() => setActiveFilter('ALL')}
-            sx={{
-              fontWeight: 700,
-              fontSize: '0.72rem',
-              height: 26,
-              backgroundColor: activeFilter === 'ALL' ? '#0f172a' : '#f1f5f9',
-              color: activeFilter === 'ALL' ? '#ffffff' : '#475569',
-              border: activeFilter === 'ALL' ? '1px solid #0f172a' : '1px solid transparent',
-              '&:hover': {
-                backgroundColor: activeFilter === 'ALL' ? '#1e293b' : '#e2e8f0',
-              },
-            }}
-          />
-
-          <Chip
-            icon={<ShieldAlert className="w-3 h-3" />}
-            label={`การเตือน (${counts.violations})`}
-            size="small"
-            clickable
-            onClick={() => setActiveFilter('VIOLATION')}
-            sx={{
-              fontWeight: 700,
-              fontSize: '0.72rem',
-              height: 26,
-              backgroundColor: activeFilter === 'VIOLATION' ? '#dc2626' : counts.violations > 0 ? '#fef2f2' : '#f8fafc',
-              color: activeFilter === 'VIOLATION' ? '#ffffff' : counts.violations > 0 ? '#dc2626' : '#64748b',
-              border: activeFilter === 'VIOLATION' ? '1px solid #dc2626' : counts.violations > 0 ? '1px solid #fecaca' : '1px solid transparent',
-              '& .MuiChip-icon': {
-                color: activeFilter === 'VIOLATION' ? '#ffffff' : '#dc2626',
-              },
-              '&:hover': {
-                backgroundColor: activeFilter === 'VIOLATION' ? '#b91c1c' : '#fee2e2',
-              },
-            }}
-          />
-
-          <Chip
-            icon={<CheckCircle2 className="w-3 h-3" />}
-            label={`ส่งข้อสอบ (${counts.submissions})`}
-            size="small"
-            clickable
-            onClick={() => setActiveFilter('SUBMISSION')}
-            sx={{
-              fontWeight: 700,
-              fontSize: '0.72rem',
-              height: 26,
-              backgroundColor: activeFilter === 'SUBMISSION' ? '#16a34a' : '#f0fdf4',
-              color: activeFilter === 'SUBMISSION' ? '#ffffff' : '#15803d',
-              border: activeFilter === 'SUBMISSION' ? '1px solid #16a34a' : '1px solid #bbf7d0',
-              '& .MuiChip-icon': {
-                color: activeFilter === 'SUBMISSION' ? '#ffffff' : '#16a34a',
-              },
-              '&:hover': {
-                backgroundColor: activeFilter === 'SUBMISSION' ? '#15803d' : '#dcfce7',
-              },
-            }}
-          />
-
-          <Chip
-            icon={<UserPlus className="w-3 h-3" />}
-            label={`เข้าห้อง (${counts.joins})`}
-            size="small"
-            clickable
-            onClick={() => setActiveFilter('JOIN')}
-            sx={{
-              fontWeight: 700,
-              fontSize: '0.72rem',
-              height: 26,
-              backgroundColor: activeFilter === 'JOIN' ? '#0284c7' : '#f0f9ff',
-              color: activeFilter === 'JOIN' ? '#ffffff' : '#0369a1',
-              border: activeFilter === 'JOIN' ? '1px solid #0284c7' : '1px solid #bae6fd',
-              '& .MuiChip-icon': {
-                color: activeFilter === 'JOIN' ? '#ffffff' : '#0284c7',
-              },
-              '&:hover': {
-                backgroundColor: activeFilter === 'JOIN' ? '#0369a1' : '#e0f2fe',
-              },
-            }}
-          />
+        {/* Accessible Filter Bar */}
+        <Box
+          role="group"
+          aria-label="กรองประเภทเหตุการณ์"
+          sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap', mb: 2 }}
+        >
+          {filterButtons.map((btn) => {
+            const isActive = activeFilter === btn.id;
+            return (
+              <ButtonBase
+                key={btn.id}
+                component="button"
+                type="button"
+                aria-pressed={isActive}
+                onClick={() => setActiveFilter(btn.id)}
+                sx={{
+                  px: 1.5,
+                  py: 0.65,
+                  minHeight: 34,
+                  borderRadius: 2,
+                  fontSize: '0.8125rem',
+                  fontWeight: 700,
+                  backgroundColor: isActive ? '#0f172a' : '#f1f5f9',
+                  color: isActive ? '#ffffff' : '#334155',
+                  border: isActive ? '1px solid #0f172a' : '1px solid #e2e8f0',
+                  transition: 'background-color 0.15s ease',
+                  '&:hover': {
+                    backgroundColor: isActive ? '#1e293b' : '#e2e8f0',
+                  },
+                  '&:focus-visible': {
+                    outline: '3px solid #1d4ed8',
+                    outlineOffset: '2px',
+                  },
+                }}
+              >
+                {btn.label}
+              </ButtonBase>
+            );
+          })}
         </Box>
 
-        {/* 3. QUICK SEARCH WITHIN TIMELINE */}
-        <Box sx={{ mt: 1.5 }}>
-          <TextField
-            fullWidth
-            size="small"
-            placeholder="ค้นหาชื่อ, รหัสนักศึกษา หรือ เหตุการณ์..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            InputProps={{
-              startAdornment: <Search className="w-3.5 h-3.5 text-slate-400 mr-1.5" />,
-              endAdornment: searchQuery ? (
-                <IconButton size="small" onClick={() => setSearchQuery('')} sx={{ p: 0.2 }}>
-                  <X className="w-3.5 h-3.5 text-slate-400" />
-                </IconButton>
-              ) : null,
-              sx: {
-                height: 32,
-                fontSize: '0.78rem',
-                borderRadius: 2,
-                backgroundColor: '#f8fafc',
-                '& fieldset': { borderColor: '#e2e8f0' },
-                '&:hover fieldset': { borderColor: '#cbd5e1' },
-                '&.Mui-focused fieldset': { borderColor: '#2563eb' },
-              },
-            }}
-          />
-        </Box>
+        {/* Search Input */}
+        <TextField
+          fullWidth
+          size="small"
+          placeholder="ค้นหาชื่อ, รหัสนักศึกษา หรือเหตุการณ์..."
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          inputProps={{ 'aria-label': 'ค้นหาในบันทึกเหตุการณ์สด' }}
+          InputProps={{
+            startAdornment: <Search className="w-4 h-4 text-slate-500 mr-1.5" aria-hidden="true" />,
+            endAdornment: searchQuery ? (
+              <IconButton
+                size="small"
+                aria-label="ล้างคำค้นหาเหตุการณ์"
+                onClick={() => setSearchQuery('')}
+                sx={{ minWidth: 28, minHeight: 28 }}
+              >
+                <X className="w-4 h-4 text-slate-600" aria-hidden="true" />
+              </IconButton>
+            ) : null,
+          }}
+        />
       </Box>
 
-      {/* 4. SCROLLABLE TIMELINE BODY */}
+      {/* Scrollable Timeline Body */}
       <Box
         ref={scrollContainerRef}
         onScroll={handleScroll}
+        aria-live="polite"
         sx={{
-          flex: 1,
+          maxHeight: 540,
           overflowY: 'auto',
           p: 2,
-          pr: 1.5,
-          position: 'relative',
-          backgroundColor: '#fafbfc',
-          '&::-webkit-scrollbar': { width: '5px' },
+          backgroundColor: '#f8fafc',
+          '&::-webkit-scrollbar': { width: '6px' },
           '&::-webkit-scrollbar-track': { background: '#f8fafc' },
           '&::-webkit-scrollbar-thumb': { background: '#cbd5e1', borderRadius: '4px' },
-          '&::-webkit-scrollbar-thumb:hover': { background: '#94a3b8' },
         }}
       >
         <Stack spacing={1.5}>
           {loading && logs.length === 0 ? (
-            // SKELETON LOADING STATE
-            [...Array(5)].map((_, idx) => (
-              <Paper
-                key={`skeleton-log-${idx}`}
-                variant="outlined"
-                sx={{
-                  p: 1.5,
-                  borderRadius: 2.5,
-                  borderColor: '#e2e8f0',
-                  backgroundColor: '#ffffff',
-                }}
-              >
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
-                  <Skeleton variant="text" width="40%" height={20} />
-                  <Skeleton variant="text" width="25%" height={18} />
-                </Box>
-                <Skeleton variant="text" width="60%" height={18} sx={{ mb: 1 }} />
-                <Skeleton variant="rounded" width="50%" height={24} sx={{ borderRadius: 1.5 }} />
+            [...Array(4)].map((_, idx) => (
+              <Paper key={`skeleton-log-${idx}`} variant="outlined" sx={{ p: 2, borderRadius: 2.5 }}>
+                <Skeleton variant="text" width="55%" height={22} />
+                <Skeleton variant="text" width="40%" height={18} sx={{ my: 0.75 }} />
+                <Skeleton variant="rounded" width="65%" height={24} />
               </Paper>
             ))
           ) : filteredLogs.length === 0 ? (
-            // EMPTY STATES
-            <Box sx={{ textAlign: 'center', py: 8, px: 2 }}>
-              <Box
-                sx={{
-                  width: 52,
-                  height: 52,
-                  borderRadius: '50%',
-                  backgroundColor: '#eff6ff',
-                  border: '1px solid #bfdbfe',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  mx: 'auto',
-                  mb: 2,
-                  color: '#3b82f6',
-                }}
-              >
-                <Activity className="w-6 h-6 text-brand-600" />
-              </Box>
-              <Typography variant="body2" sx={{ fontWeight: 800, color: '#334155', mb: 0.5 }}>
+            <Box sx={{ textAlign: 'center', py: 7, px: 2 }}>
+              <Activity className="w-9 h-9 text-slate-400 mx-auto mb-2" aria-hidden="true" />
+              <Typography variant="subtitle2" sx={{ fontWeight: 700, color: 'text.primary' }}>
                 {searchQuery || activeFilter !== 'ALL'
-                  ? 'ไม่พบประวัติที่ตรงกับเงื่อนไข'
+                  ? 'ไม่พบเหตุการณ์ที่ตรงกับเงื่อนไข'
                   : 'ยังไม่มีประวัติเหตุการณ์'}
               </Typography>
-              <Typography variant="caption" sx={{ color: '#64748b', display: 'block', maxWidth: 260, mx: 'auto' }}>
+              <Typography variant="body2" sx={{ color: 'text.secondary', mt: 0.5 }}>
                 {searchQuery || activeFilter !== 'ALL'
-                  ? 'ลองเปลี่ยนตัวกรอง หรือล้างคำค้นหาเพื่อดูบันทึกทั้งหมด'
-                  : 'ระบบกำลังเฝ้าระวังการหลุดจอ สลับแท็บ และการส่งข้อสอบแบบเรียลไทม์'}
+                  ? 'ลองเปลี่ยนตัวกรองหรือล้างคำค้นหา'
+                  : 'ระบบกำลังเฝ้าระวังการหลุดจอ สลับแท็บ และการส่งข้อสอบ'}
               </Typography>
               {(searchQuery || activeFilter !== 'ALL') && (
-                <Chip
-                  label="ล้างตัวกรองทั้งหมด"
+                <Button
                   size="small"
+                  variant="outlined"
                   onClick={() => {
                     setActiveFilter('ALL');
                     setSearchQuery('');
                   }}
-                  sx={{
-                    mt: 2,
-                    fontWeight: 700,
-                    fontSize: '0.72rem',
-                    cursor: 'pointer',
-                    bgcolor: '#ffffff',
-                    border: '1px solid #cbd5e1',
-                  }}
-                />
+                  sx={{ mt: 2 }}
+                >
+                  ล้างตัวกรองทั้งหมด
+                </Button>
               )}
             </Box>
           ) : (
-            // RENDER SENIOR-LEVEL TIMELINE CARDS
             filteredLogs.map((log, index) => {
               const cfg = EVENT_CONFIG[log.eventType] || DEFAULT_CONFIG;
               const IconComponent = cfg.icon;
@@ -641,118 +445,85 @@ export default function LiveAuditTimeline({ logs = [], loading = false }) {
                   key={`audit-item-${index}`}
                   elevation={0}
                   sx={{
-                    p: 1.6,
-                    borderRadius: 2.75,
-                    backgroundColor: cfg.cardBg,
-                    border: `1px solid ${cfg.cardBorder}`,
+                    p: 2,
+                    borderRadius: 2.5,
+                    backgroundColor: '#ffffff',
+                    border: '1px solid #e2e8f0',
                     borderLeft: `4px solid ${cfg.accentColor}`,
-                    boxShadow: '0 2px 8px -2px rgba(15, 23, 42, 0.04)',
-                    transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
-                    '&:hover': {
-                      boxShadow: '0 6px 16px -4px rgba(15, 23, 42, 0.1)',
-                      transform: 'translateY(-1.5px)',
-                      borderColor: cfg.accentColor,
-                    },
                   }}
                 >
-                  {/* CARD HEADER: STUDENT INFO & TIME */}
+                  {/* Card Header */}
                   <Box
                     sx={{
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'space-between',
                       gap: 1,
-                      mb: 1,
+                      mb: 1.25,
+                      flexWrap: 'wrap',
                     }}
                   >
-                    {/* Student Identity */}
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, minWidth: 0 }}>
                       <Avatar
+                        aria-hidden="true"
                         sx={{
-                          width: 24,
-                          height: 24,
-                          fontSize: '0.68rem',
+                          width: 28,
+                          height: 28,
+                          fontSize: '0.78rem',
                           fontWeight: 800,
-                          backgroundColor: isAlert ? '#fee2e2' : '#e0e7ff',
-                          color: isAlert ? '#dc2626' : '#3730a3',
-                          border: `1px solid ${isAlert ? '#fca5a5' : '#c7d2fe'}`,
+                          backgroundColor: isAlert ? '#fee2e2' : '#dbeafe',
+                          color: isAlert ? '#991b1b' : '#1e40af',
                         }}
                       >
                         {log.studentName ? log.studentName.trim().charAt(0) : 'S'}
                       </Avatar>
-                      <Typography
-                        variant="body2"
-                        noWrap
-                        sx={{
-                          fontWeight: 750,
-                          fontSize: '0.82rem',
-                          color: '#0f172a',
-                          maxWidth: { xs: 110, sm: 150 },
-                        }}
-                      >
+                      <Typography variant="body2" noWrap sx={{ fontWeight: 700, color: 'text.primary', maxWidth: 160 }}>
                         {log.studentName || 'ไม่ระบุชื่อ'}
                       </Typography>
 
-                      {/* Student ID chip with click-to-copy */}
                       {log.studentId && (
-                        <Tooltip title={isCopied ? 'คัดลอกรหัสแล้ว!' : 'คลิกเพื่อคัดลอกรหัสนักศึกษา'}>
-                          <Box
+                        <Tooltip title={isCopied ? 'คัดลอกรหัสแล้ว' : 'คลิกเพื่อคัดลอกรหัสนักศึกษา'} arrow>
+                          <ButtonBase
+                            component="button"
+                            type="button"
                             onClick={() => handleCopyId(log.studentId)}
+                            aria-label={`คัดลอกรหัสนักศึกษา ${log.studentId}`}
                             sx={{
                               display: 'inline-flex',
                               alignItems: 'center',
-                              gap: 0.4,
+                              gap: 0.5,
                               fontFamily: 'monospace',
                               fontWeight: 700,
-                              fontSize: '0.7rem',
+                              fontSize: '0.78rem',
                               color: '#334155',
                               backgroundColor: '#f1f5f9',
-                              border: '1px solid #e2e8f0',
-                              px: 0.8,
-                              py: 0.15,
-                              borderRadius: 1.25,
-                              cursor: 'pointer',
-                              transition: 'background-color 0.15s ease',
-                              '&:hover': {
-                                backgroundColor: '#e2e8f0',
-                              },
+                              border: '1px solid #cbd5e1',
+                              px: 1,
+                              py: 0.25,
+                              borderRadius: 1.5,
+                              '&:hover': { backgroundColor: '#e2e8f0' },
+                              '&:focus-visible': { outline: '3px solid #1d4ed8', outlineOffset: '2px' },
                             }}
                           >
                             {isCopied ? (
-                              <Check className="w-2.8 h-2.8 text-emerald-600" />
+                              <Check className="w-3 h-3 text-emerald-700" aria-hidden="true" />
                             ) : (
-                              <Copy className="w-2.8 h-2.8 text-slate-400" />
+                              <Copy className="w-3 h-3 text-slate-600" aria-hidden="true" />
                             )}
                             <span>{log.studentId}</span>
-                          </Box>
+                          </ButtonBase>
                         </Tooltip>
                       )}
                     </Box>
 
-                    {/* Timestamp Node */}
-                    <Tooltip title={full || time}>
-                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.6, flexShrink: 0 }}>
-                        <Clock className="w-3 h-3 text-slate-400" />
-                        <Typography
-                          variant="caption"
-                          sx={{
-                            fontFamily: 'monospace',
-                            fontWeight: 800,
-                            fontSize: '0.72rem',
-                            color: '#475569',
-                          }}
-                        >
+                    <Tooltip title={full || time} arrow>
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, flexShrink: 0, color: '#475569' }}>
+                        <Clock className="w-3.5 h-3.5" aria-hidden="true" />
+                        <Typography variant="caption" sx={{ fontFamily: 'monospace', fontWeight: 700, color: '#334155' }}>
                           {time}
                         </Typography>
                         {relative && (
-                          <Typography
-                            variant="caption"
-                            sx={{
-                              fontSize: '0.66rem',
-                              color: '#94a3b8',
-                              display: { xs: 'none', sm: 'inline' },
-                            }}
-                          >
+                          <Typography variant="caption" sx={{ color: '#475569' }}>
                             ({relative})
                           </Typography>
                         )}
@@ -760,60 +531,43 @@ export default function LiveAuditTimeline({ logs = [], loading = false }) {
                     </Tooltip>
                   </Box>
 
-                  {/* EVENT BADGE PILL */}
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
+                  {/* Event Badge */}
+                  <Chip
+                    icon={<IconComponent className="w-3.5 h-3.5" aria-hidden="true" style={{ color: cfg.badgeText }} />}
+                    label={cfg.title}
+                    size="small"
+                    sx={{
+                      backgroundColor: cfg.badgeBg,
+                      color: cfg.badgeText,
+                      border: `1px solid ${cfg.badgeBorder}`,
+                      fontWeight: 700,
+                    }}
+                  />
+
+                  {/* Details Callout */}
+                  {log.details && (
                     <Box
                       sx={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: 0.6,
-                        px: 1,
-                        py: 0.35,
-                        borderRadius: 1.5,
-                        backgroundColor: cfg.badgeBg,
-                        border: `1px solid ${cfg.cardBorder}`,
-                        color: cfg.badgeText,
+                        mt: 1.25,
+                        px: 1.5,
+                        py: 0.85,
+                        borderRadius: 2,
+                        backgroundColor: isAlert ? '#fef2f2' : '#f8fafc',
+                        border: `1px solid ${isAlert ? '#fecaca' : '#e2e8f0'}`,
                       }}
                     >
-                      <IconComponent className="w-3.2 h-3.2" style={{ color: cfg.accentColor }} />
                       <Typography
+                        variant="caption"
                         sx={{
-                          fontSize: '0.73rem',
-                          fontWeight: 750,
-                          lineHeight: 1.3,
+                          color: isAlert ? '#991b1b' : '#334155',
+                          lineHeight: 1.5,
+                          wordBreak: 'break-word',
+                          display: 'block',
                         }}
                       >
-                        {cfg.title}
+                        <strong>รายละเอียด:</strong> {log.details}
                       </Typography>
                     </Box>
-                  </Box>
-
-                  {/* DETAILS CALLOUT (Crucial context like reason, pin failure, seconds) */}
-                  {log.details && (
-                        <Box
-                          sx={{
-                            mt: 1,
-                            px: 1.25,
-                            py: 0.65,
-                            borderRadius: 1.75,
-                            backgroundColor: isAlert ? '#fff1f2' : '#f8fafc',
-                            border: `1px dashed ${isAlert ? '#fecdd3' : '#cbd5e1'}`,
-                            display: 'flex',
-                            alignItems: 'flex-start',
-                            gap: 0.8,
-                          }}
-                        >
-                          <Typography
-                            sx={{
-                              fontSize: '0.73rem',
-                              color: isAlert ? '#9f1239' : '#334155',
-                              lineHeight: 1.45,
-                              wordBreak: 'break-word',
-                            }}
-                          >
-                            <span style={{ fontWeight: 700 }}>บันทึก:</span> {log.details}
-                          </Typography>
-                        </Box>
                   )}
                 </Paper>
               );
@@ -822,46 +576,36 @@ export default function LiveAuditTimeline({ logs = [], loading = false }) {
         </Stack>
       </Box>
 
-      {/* 5. BOTTOM STATUS BAR & SCROLL-TO-TOP BUTTON */}
+      {/* Footer */}
       <Box
         sx={{
-          p: 1.4,
-          px: 2,
+          px: 2.5,
+          py: 1.5,
           backgroundColor: '#ffffff',
           borderTop: '1px solid #e2e8f0',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
+          gap: 1,
         }}
       >
-        <Typography variant="caption" sx={{ color: '#64748b', fontSize: '0.72rem', fontWeight: 600 }}>
-          แสดงผล {filteredLogs.length} จาก {logs.length} เหตุการณ์
+        <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 600 }}>
+          แสดง {filteredLogs.length} จาก {logs.length} เหตุการณ์
         </Typography>
 
         <Fade in={showScrollTop}>
-          <Box
+          <Button
+            size="small"
+            variant="text"
+            color="primary"
             onClick={scrollToTop}
-            sx={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 0.5,
-              cursor: 'pointer',
-              color: '#2563eb',
-              fontSize: '0.72rem',
-              fontWeight: 700,
-              p: 0.5,
-              borderRadius: 1,
-              '&:hover': {
-                backgroundColor: '#eff6ff',
-              },
-            }}
+            startIcon={<ArrowUp className="w-3.5 h-3.5" aria-hidden="true" />}
+            sx={{ minHeight: 32, py: 0.25 }}
           >
-            <ArrowUp className="w-3.5 h-3.5" />
-            <span>กลับด้านบน</span>
-          </Box>
+            กลับด้านบน
+          </Button>
         </Fade>
       </Box>
     </Paper>
   );
 }
-

@@ -50,17 +50,17 @@ export default function RoomsTab({ rooms, loading, onOpenCreateRoom, onOpenQR, o
 
       {/* DESKTOP TABLE VIEW */}
       <Box sx={{ display: { xs: 'none', md: 'block' } }}>
-        <TableContainer component={Paper} elevation={1} sx={{ borderRadius: 3, border: '1px solid #e2e8f0' }}>
-          <Table>
-            <TableHead sx={{ backgroundColor: '#f8fafc' }}>
+        <TableContainer component={Paper} elevation={1} sx={{ borderRadius: 3.5, border: '1px solid #e2e8f0' }}>
+          <Table aria-label="ตารางรายการห้องสอบทั้งหมด">
+            <TableHead>
               <TableRow>
-                <TableCell sx={{ fontWeight: 700 }}>รหัสห้องสอบ</TableCell>
-                <TableCell sx={{ fontWeight: 700 }}>ชื่อการสอบ / วิชา</TableCell>
-                <TableCell sx={{ fontWeight: 700 }}>Exit PIN (รหัสปลดล็อก)</TableCell>
-                <TableCell sx={{ fontWeight: 700 }}>เกณฑ์เตือน</TableCell>
-                <TableCell sx={{ fontWeight: 700 }}>สถานะ</TableCell>
-                <TableCell sx={{ fontWeight: 700 }}>สร้างเมื่อ</TableCell>
-                <TableCell sx={{ fontWeight: 700, textAlign: 'center' }}>เครื่องมือจัดการ</TableCell>
+                <TableCell scope="col">รหัสห้องสอบ</TableCell>
+                <TableCell scope="col">ชื่อการสอบ / วิชา</TableCell>
+                <TableCell scope="col">Exit PIN</TableCell>
+                <TableCell scope="col">เกณฑ์เตือน</TableCell>
+                <TableCell scope="col">สถานะ</TableCell>
+                <TableCell scope="col">สร้างเมื่อ</TableCell>
+                <TableCell scope="col" sx={{ textAlign: 'center' }}>เครื่องมือจัดการ</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
@@ -78,30 +78,41 @@ export default function RoomsTab({ rooms, loading, onOpenCreateRoom, onOpenQR, o
                     <TableCell><Skeleton variant="text" width={100} height={20} sx={{ borderRadius: 1 }} /></TableCell>
                     <TableCell sx={{ textAlign: 'center' }}>
                       <Stack direction="row" spacing={1} justifyContent="center">
-                        <Skeleton variant="circular" width={28} height={28} />
-                        <Skeleton variant="circular" width={28} height={28} />
-                        <Skeleton variant="circular" width={28} height={28} />
+                        <Skeleton variant="circular" width={34} height={34} />
+                        <Skeleton variant="circular" width={34} height={34} />
+                        <Skeleton variant="circular" width={34} height={34} />
                       </Stack>
                     </TableCell>
                   </TableRow>
                 ))
               ) : rooms.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={7} sx={{ textAlign: 'center', py: 6, color: 'text.secondary' }}>
-                    ยังไม่มีห้องสอบในระบบ คลิก "เพิ่มห้องสอบ" เพื่อเริ่มต้น
+                  <TableCell colSpan={7} sx={{ textAlign: 'center', py: 7, color: 'text.secondary' }}>
+                    ยังไม่มีห้องสอบในระบบ คลิก &quot;เพิ่มห้องสอบ&quot; เพื่อเริ่มต้น
                   </TableCell>
                 </TableRow>
               ) : (
                 rooms.map((r) => (
                   <TableRow key={r.roomCode} hover>
-                    <TableCell sx={{ fontFamily: 'monospace', fontWeight: 800, color: 'primary.main', fontSize: '0.95rem' }}>
+                    <TableCell sx={{ fontFamily: 'monospace', fontWeight: 800, color: 'primary.main', fontSize: '0.95rem', whiteSpace: 'nowrap' }}>
                       {r.roomCode}
                     </TableCell>
                     <TableCell>
                       <Typography variant="body2" sx={{ fontWeight: 700, color: 'text.primary' }}>
                         {r.title}
                       </Typography>
-                      <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', maxWidth: 300, truncate: true }}>
+                      <Typography
+                        variant="caption"
+                        title={r.examUrl || 'ยังไม่ได้ระบุ'}
+                        sx={{
+                          color: 'text.secondary',
+                          display: 'block',
+                          maxWidth: 320,
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                          whiteSpace: 'nowrap',
+                        }}
+                      >
                         URL: {r.examUrl || 'ยังไม่ได้ระบุ'}
                       </Typography>
                     </TableCell>
@@ -114,50 +125,54 @@ export default function RoomsTab({ rooms, loading, onOpenCreateRoom, onOpenQR, o
                           fontWeight: 800,
                           letterSpacing: 1.5,
                           backgroundColor: '#fef3c7',
-                          color: '#92400e',
-                          border: '1px solid #fde68a',
+                          color: '#78350f',
+                          border: '1px solid #f59e0b',
                         }}
                       />
                     </TableCell>
-                    <TableCell sx={{ fontWeight: 600 }}>
+                    <TableCell sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>
                       {r.maxViolations || 3} ครั้ง
                     </TableCell>
                     <TableCell>
                       <Chip
                         label={r.status === 'ACTIVE' ? 'เปิดรับข้อสอบ' : r.status === 'PAUSED' ? 'พักชั่วคราว' : 'ปิดแล้ว'}
                         size="small"
-                        color={r.status === 'ACTIVE' ? 'success' : 'default'}
-                        sx={{ fontWeight: 700 }}
+                        sx={{
+                          fontWeight: 700,
+                          backgroundColor: r.status === 'ACTIVE' ? '#dcfce7' : r.status === 'PAUSED' ? '#fef3c7' : '#f1f5f9',
+                          color: r.status === 'ACTIVE' ? '#166534' : r.status === 'PAUSED' ? '#92400e' : '#334155',
+                          border: `1px solid ${r.status === 'ACTIVE' ? '#86efac' : r.status === 'PAUSED' ? '#fcd34d' : '#cbd5e1'}`,
+                        }}
                       />
                     </TableCell>
-                    <TableCell sx={{ fontSize: '0.75rem', color: 'text.secondary', fontFamily: 'monospace' }}>
+                    <TableCell sx={{ fontSize: '0.82rem', color: 'text.secondary', fontFamily: 'monospace', whiteSpace: 'nowrap' }}>
                       {r.createdAt || '-'}
                     </TableCell>
                     <TableCell sx={{ textAlign: 'center' }}>
                       <Stack direction="row" spacing={0.5} justifyContent="center">
                         <Tooltip title="เปิด QR Code หน้าห้อง" arrow>
-                          <IconButton size="small" color="primary" onClick={() => onOpenQR(r)}>
-                            <QrCode className="w-4 h-4" />
+                          <IconButton size="small" color="primary" aria-label={`เปิด QR Code ห้อง ${r.roomCode}`} onClick={() => onOpenQR(r)}>
+                            <QrCode className="w-4 h-4" aria-hidden="true" />
                           </IconButton>
                         </Tooltip>
                         <Tooltip title="ฉายโปรเจกเตอร์" arrow>
-                          <IconButton size="small" color="secondary" onClick={() => onOpenProjector(r)}>
-                            <Tv className="w-4 h-4" />
+                          <IconButton size="small" color="secondary" aria-label={`ฉายโปรเจกเตอร์ ห้อง ${r.roomCode}`} onClick={() => onOpenProjector(r)}>
+                            <Tv className="w-4 h-4" aria-hidden="true" />
                           </IconButton>
                         </Tooltip>
                         <Tooltip title="เชื่อมต่อ Google Form" arrow>
-                          <IconButton size="small" sx={{ color: '#7e22ce' }} onClick={() => onFormSetup(r)} aria-label="เชื่อมต่อ Google Form">
-                            <FileText className="w-4 h-4" />
+                          <IconButton size="small" sx={{ color: '#6b21a8' }} onClick={() => onFormSetup(r)} aria-label={`เชื่อมต่อ Google Form ห้อง ${r.roomCode}`}>
+                            <FileText className="w-4 h-4" aria-hidden="true" />
                           </IconButton>
                         </Tooltip>
                         <Tooltip title="แก้ไขการตั้งค่าห้องสอบ" arrow>
-                          <IconButton size="small" color="info" onClick={() => onEdit(r)}>
-                            <Edit className="w-4 h-4" />
+                          <IconButton size="small" color="info" aria-label={`แก้ไขห้องสอบ ${r.roomCode}`} onClick={() => onEdit(r)}>
+                            <Edit className="w-4 h-4" aria-hidden="true" />
                           </IconButton>
                         </Tooltip>
                         <Tooltip title="ลบห้องสอบนี้" arrow>
-                          <IconButton size="small" color="error" onClick={() => onDelete(r.roomCode)}>
-                            <Trash2 className="w-4 h-4" />
+                          <IconButton size="small" color="error" aria-label={`ลบห้องสอบ ${r.roomCode}`} onClick={() => onDelete(r.roomCode)}>
+                            <Trash2 className="w-4 h-4" aria-hidden="true" />
                           </IconButton>
                         </Tooltip>
                       </Stack>

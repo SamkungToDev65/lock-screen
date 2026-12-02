@@ -185,70 +185,91 @@ export default function AdminPortal({
   };
 
   return (
-    <Container maxWidth="xl" sx={{ py: { xs: 2.5, md: 4 }, px: { xs: 2, sm: 3 } }}>
-      {/* Top Banner Header */}
+    <Container maxWidth="xl" sx={{ py: { xs: 2.5, sm: 3.5, lg: 4 }, px: { xs: 2, sm: 3, lg: 4 } }}>
+      {/* Top Page Header */}
       <Box
         sx={{
           display: 'flex',
-          flexDirection: { xs: 'column', md: 'row' },
-          alignItems: { xs: 'flex-start', md: 'center' },
+          flexDirection: { xs: 'column', lg: 'row' },
+          alignItems: { xs: 'flex-start', lg: 'center' },
           justifyContent: 'space-between',
-          gap: 2,
-          mb: { xs: 2.5, md: 4 },
+          gap: 2.5,
+          mb: 3.5,
           pb: 3,
           borderBottom: '1px solid #e2e8f0',
         }}
       >
         <Box>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap' }}>
-            <Typography variant="h4" sx={{ fontWeight: 800, color: 'text.primary', letterSpacing: -0.5, fontSize: { xs: '1.4rem', sm: '1.75rem', md: '2.1rem' } }}>
-              ศูนย์จัดการระบบหลังบ้าน (Admin Portal)
+            <Typography
+              component="h2"
+              variant="h5"
+              sx={{
+                fontWeight: 800,
+                color: 'text.primary',
+                fontSize: { xs: '1.35rem', sm: '1.65rem' },
+              }}
+            >
+              ศูนย์จัดการระบบหลังบ้าน
             </Typography>
             <Chip
-              label="Admin Mode"
-              color="primary"
+              label="Admin Portal"
               size="small"
-              sx={{ fontWeight: 700, borderRadius: 1.5 }}
+              sx={{
+                fontWeight: 800,
+                backgroundColor: '#dbeafe',
+                color: '#1e40af',
+                border: '1px solid #93c5fd',
+              }}
             />
           </Box>
-          <Typography variant="body2" sx={{ color: 'text.secondary', mt: 0.5 }}>
-            จัดการห้องสอบ, ควบคุมเซสชันนักศึกษา, ตรวจสอบบันทึกความปลอดภัย และตั้งค่า API MariaDB
+          <Typography variant="body2" sx={{ color: 'text.secondary', mt: 0.75 }}>
+            จัดการห้องสอบ ควบคุมเซสชันนักศึกษา ตรวจสอบบันทึกความปลอดภัย และตั้งค่าการเชื่อมต่อฐานข้อมูล
           </Typography>
         </Box>
 
-        <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} sx={{ width: { xs: '100%', sm: 'auto' } }}>
+        <Stack
+          direction={{ xs: 'column', sm: 'row' }}
+          spacing={1.5}
+          alignItems={{ xs: 'stretch', sm: 'center' }}
+          sx={{ width: { xs: '100%', lg: 'auto' }, flexShrink: 0 }}
+        >
           <Button
             variant="outlined"
-            color="primary"
+            color="secondary"
             onClick={onOpenLiveDashboard}
-            startIcon={<LayoutDashboard className="w-4 h-4" />}
-            sx={{ fontWeight: 600, width: { xs: '100%', sm: 'auto' } }}
+            startIcon={<LayoutDashboard className="w-4 h-4" aria-hidden="true" />}
+            sx={{ borderColor: '#cbd5e1', backgroundColor: '#ffffff' }}
           >
-            แดชบอร์ดคุมสอบสด (Live)
+            แดชบอร์ดคุมสอบสด
           </Button>
           <Button
             variant="contained"
             color="primary"
             onClick={onOpenCreateRoom}
-            startIcon={<PlusCircle className="w-4 h-4" />}
-            sx={{ fontWeight: 700, width: { xs: '100%', sm: 'auto' } }}
+            startIcon={<PlusCircle className="w-4 h-4" aria-hidden="true" />}
           >
             สร้างห้องสอบใหม่
           </Button>
-          <Tooltip title="รีเฟรชข้อมูล" arrow>
-            <IconButton onClick={refreshAllData} disabled={loading} sx={{ border: '1px solid #cbd5e1', alignSelf: { xs: 'flex-end', sm: 'center' } }}>
-              <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
+          <Tooltip title="รีเฟรชข้อมูลทั้งหมด" arrow>
+            <IconButton
+              onClick={refreshAllData}
+              disabled={loading}
+              aria-label="รีเฟรชข้อมูลทั้งหมด"
+              sx={{ border: '1px solid #cbd5e1', backgroundColor: '#ffffff', color: '#334155', alignSelf: { xs: 'flex-end', sm: 'center' } }}
+            >
+              <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />
             </IconButton>
           </Tooltip>
         </Stack>
       </Box>
 
       {/* Tabs Navigation */}
-      <Box sx={{ borderBottom: 1, borderColor: 'divider', mb: 3 }}>
+      <Box sx={{ borderBottom: 1, borderColor: 'divider', mb: 3.5 }}>
         <Tabs
           value={tabIndex}
           onChange={(e, val) => setTabIndex(val)}
-          aria-label="Admin Navigation Tabs"
+          aria-label="แท็บจัดการระบบหลังบ้าน"
           variant="scrollable"
           scrollButtons="auto"
           allowScrollButtonsMobile
@@ -256,16 +277,17 @@ export default function AdminPortal({
             '& .MuiTab-root': {
               textTransform: 'none',
               fontWeight: 700,
-              fontSize: '0.9rem',
-              minHeight: 48,
+              fontSize: '0.92rem',
+              minHeight: 50,
+              px: 2.5,
               whiteSpace: 'nowrap',
             },
           }}
         >
-          <Tab icon={<DoorOpen className="w-4 h-4" />} iconPosition="start" label={`จัดการห้องสอบ (${rooms.length})`} />
-          <Tab icon={<Users className="w-4 h-4" />} iconPosition="start" label={`ควบคุมนักศึกษา (${allStudents.length})`} />
-          <Tab icon={<ShieldAlert className="w-4 h-4" />} iconPosition="start" label={`บันทึกความปลอดภัย (${allLogs.length})`} />
-          <Tab icon={<Database className="w-4 h-4" />} iconPosition="start" label="การตั้งค่าเซิร์ฟเวอร์ (MariaDB)" />
+          <Tab icon={<DoorOpen className="w-4 h-4" aria-hidden="true" />} iconPosition="start" label={`จัดการห้องสอบ (${rooms.length})`} />
+          <Tab icon={<Users className="w-4 h-4" aria-hidden="true" />} iconPosition="start" label={`ควบคุมนักศึกษา (${allStudents.length})`} />
+          <Tab icon={<ShieldAlert className="w-4 h-4" aria-hidden="true" />} iconPosition="start" label={`บันทึกความปลอดภัย (${allLogs.length})`} />
+          <Tab icon={<Database className="w-4 h-4" aria-hidden="true" />} iconPosition="start" label="การตั้งค่าเซิร์ฟเวอร์" />
         </Tabs>
       </Box>
 
