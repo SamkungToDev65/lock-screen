@@ -146,11 +146,15 @@ export default function AdminSidebar({ currentTab, onSelectTab, onOpenSettings, 
                     textAlign: 'left',
                     transition: 'background-color 0.15s ease, color 0.15s ease',
                     color: isActive ? '#ffffff' : '#e2e8f0',
-                    backgroundColor: isActive ? '#1d4ed8' : 'transparent',
-                    boxShadow: isActive ? '0 4px 12px rgba(29, 78, 216, 0.32)' : 'none',
+                    background: isActive
+                      ? 'linear-gradient(135deg, #2563eb 0%, #4f46e5 100%)'
+                      : 'transparent',
+                    boxShadow: isActive ? '0 6px 16px rgba(37, 99, 235, 0.35)' : 'none',
                     '&:hover': {
                       color: '#ffffff',
-                      backgroundColor: isActive ? '#1e40af' : 'rgba(255, 255, 255, 0.08)',
+                      background: isActive
+                        ? 'linear-gradient(135deg, #1d4ed8 0%, #4338ca 100%)'
+                        : 'rgba(255, 255, 255, 0.08)',
                     },
                     '&:focus-visible': {
                       outline: '3px solid #93c5fd',

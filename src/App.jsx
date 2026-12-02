@@ -205,7 +205,7 @@ function AppContent() {
   // 2. AUTHENTICATED ADMIN / TEACHER PORTAL
   if (isAuthenticated && (currentView === 'dashboard' || currentView === 'admin')) {
     return (
-      <Box sx={{ display: 'flex', minHeight: '100vh', backgroundColor: '#f8fafc' }}>
+      <Box sx={{ display: 'flex', minHeight: '100vh', backgroundColor: '#f4f6fb' }}>
         <a href="#main-content" className="skip-link">
           ข้ามไปยังเนื้อหาหลัก
         </a>

@@ -17,8 +17,6 @@ import {
   Tooltip,
   Select,
   MenuItem,
-  FormControl,
-  InputLabel,
   Stack,
   Avatar,
   Menu,
@@ -42,7 +40,6 @@ import {
   VolumeX,
   Copy,
   CheckCircle2,
-  Radio,
   MoreHorizontal,
   RotateCcw,
   Check,
@@ -352,104 +349,159 @@ export default function TeacherDashboard({
     document.body.removeChild(link);
   };
 
+  const pct = (value) => (totalCount > 0 ? Math.round((value / totalCount) * 100) : 0);
+
   const kpiCards = [
     {
       id: 'ALL',
       label: 'นักศึกษาทั้งหมด',
       count: totalCount,
+      badge: 'ทั้งหมด',
+      helper: totalCount > 0 ? 'คลิกเพื่อแสดงรายชื่อทุกคนในห้องสอบ' : 'ยังไม่มีผู้เข้าสอบในห้องนี้',
+      helperColor: '#475569',
       icon: Users,
-      iconBg: '#f1f5f9',
-      iconColor: '#334155',
+      iconBg: '#eff6ff',
+      iconColor: '#2563eb',
       valueColor: '#0f172a',
-      accentBorder: '#334155',
-      activeBg: '#f8fafc',
+      badgeBg: '#f1f5f9',
+      badgeColor: '#334155',
+      accentBorder: '#2563eb',
+      activeBg: '#f8fbff',
+      activeShadow: '0 8px 20px -6px rgba(37, 99, 235, 0.22)',
     },
     {
       id: 'ACTIVE',
       label: 'กำลังสอบปกติ (ในจอ)',
       count: activeCount,
+      badge: `${pct(activeCount)}%`,
+      helper: activeCount > 0 ? `กำลังทำข้อสอบปกติ ${pct(activeCount)}% ของทั้งหมด` : 'ไม่มีผู้ที่กำลังทำข้อสอบในขณะนี้',
+      helperColor: '#059669',
       icon: CheckCircle,
-      iconBg: '#dcfce7',
-      iconColor: '#166534',
-      valueColor: '#166534',
-      accentBorder: '#15803d',
-      activeBg: '#f0fdf4',
+      iconBg: '#ecfdf5',
+      iconColor: '#059669',
+      valueColor: '#0f172a',
+      badgeBg: '#d1fae5',
+      badgeColor: '#047857',
+      accentBorder: '#059669',
+      activeBg: '#f2fdf7',
+      activeShadow: '0 8px 20px -6px rgba(5, 150, 105, 0.22)',
     },
     {
       id: 'WARNING',
       label: 'หลุดจอ / สลับแท็บ',
       count: breachCount,
+      badge: breachCount > 0 ? 'ต้องตรวจสอบ' : 'ปกติ',
+      helper: breachCount > 0 ? `พบประวัติหลุดจอ ${breachCount} คน (${pct(breachCount)}%)` : 'ยังไม่พบพฤติกรรมหลุดจอหรือสลับแท็บ',
+      helperColor: breachCount > 0 ? '#dc2626' : '#059669',
       icon: AlertTriangle,
-      iconBg: '#fee2e2',
-      iconColor: '#991b1b',
-      valueColor: '#991b1b',
-      accentBorder: '#b91c1c',
-      activeBg: '#fef2f2',
+      iconBg: breachCount > 0 ? '#fef2f2' : '#fffbeb',
+      iconColor: breachCount > 0 ? '#dc2626' : '#d97706',
+      valueColor: breachCount > 0 ? '#dc2626' : '#0f172a',
+      badgeBg: breachCount > 0 ? '#fee2e2' : '#fef3c7',
+      badgeColor: breachCount > 0 ? '#b91c1c' : '#b45309',
+      accentBorder: '#dc2626',
+      activeBg: '#fff5f5',
+      activeShadow: '0 8px 20px -6px rgba(220, 38, 38, 0.22)',
     },
     {
       id: 'SUBMITTED',
       label: 'ส่งข้อสอบเรียบร้อย',
       count: submittedCount,
+      badge: `${pct(submittedCount)}%`,
+      helper: submittedCount > 0 ? `ส่งข้อสอบแล้ว ${pct(submittedCount)}% ของผู้เข้าสอบ` : 'ยังไม่มีผู้ส่งข้อสอบในห้องนี้',
+      helperColor: '#4f46e5',
       icon: CheckCircle2,
-      iconBg: '#dbeafe',
-      iconColor: '#1e40af',
-      valueColor: '#1e40af',
-      accentBorder: '#1d4ed8',
-      activeBg: '#eff6ff',
+      iconBg: '#eef2ff',
+      iconColor: '#4f46e5',
+      valueColor: '#0f172a',
+      badgeBg: '#e0e7ff',
+      badgeColor: '#3730a3',
+      accentBorder: '#4f46e5',
+      activeBg: '#f5f7ff',
+      activeShadow: '0 8px 20px -6px rgba(79, 70, 229, 0.22)',
     },
   ];
 
   return (
     <Box
       sx={{
-        maxWidth: 1560,
+        maxWidth: 1480,
         mx: 'auto',
-        p: { xs: 2, sm: 3, lg: 4 },
+        p: { xs: 2, sm: 3, lg: 3.5 },
         display: 'flex',
         flexDirection: 'column',
-        gap: 3.5,
+        gap: 3,
       }}
     >
       {staleData && (
-        <MuiAlert severity="warning" sx={{ borderRadius: 2.5, fontWeight: 600 }}>
+        <MuiAlert severity="warning" sx={{ borderRadius: '14px', fontWeight: 600 }}>
           เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ข้อมูลด้านล่างเป็นข้อมูลล่าสุดที่เครื่องนี้เคยได้รับ
           {lastRefreshed ? ` (อัปเดตล่าสุด ${lastRefreshed.toLocaleTimeString('th-TH')})` : ''} อาจไม่ตรงกับสถานะจริง
         </MuiAlert>
       )}
 
-      {/* 1. CLEAN 2-TIER ROOM COMMAND HEADER */}
+      {/* 1. VIBRANT HERO COMMAND BANNER (Inspired by Modern SaaS Reference) */}
       <Paper
-        elevation={1}
+        elevation={0}
         sx={{
-          borderRadius: 3.5,
-          border: '1px solid #e2e8f0',
-          borderTop: '4px solid #1d4ed8',
+          borderRadius: '20px',
+          border: '1px solid #dbe4f3',
           backgroundColor: '#ffffff',
+          boxShadow: '0 10px 30px -10px rgba(37, 99, 235, 0.16)',
           overflow: 'hidden',
         }}
       >
-        {/* Row 1: Room Identity & Room Switcher */}
+        {/* Top Gradient Hero Strip */}
         <Box
           sx={{
-            p: { xs: 2.5, sm: 3 },
+            position: 'relative',
+            background: 'linear-gradient(135deg, #2563eb 0%, #3b5bdb 52%, #4f46e5 100%)',
+            color: '#ffffff',
+            p: { xs: 2.5, sm: 3.25 },
             display: 'flex',
             flexDirection: { xs: 'column', lg: 'row' },
             alignItems: { xs: 'stretch', lg: 'center' },
             justifyContent: 'space-between',
             gap: 2.5,
+            overflow: 'hidden',
+            '&::after': {
+              content: '""',
+              position: 'absolute',
+              top: '-40%',
+              right: '-6%',
+              width: 340,
+              height: 340,
+              borderRadius: '50%',
+              background: 'radial-gradient(circle, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0) 70%)',
+              pointerEvents: 'none',
+            },
           }}
         >
-          <Box sx={{ minWidth: 0, flex: 1 }}>
-            <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap sx={{ mb: 1.25 }}>
+          <Box sx={{ minWidth: 0, flex: 1, position: 'relative', zIndex: 1 }}>
+            <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap sx={{ mb: 1.5 }}>
               <Chip
-                icon={<Radio className="w-3.5 h-3.5" aria-hidden="true" style={{ color: '#166534' }} />}
+                icon={
+                  <Box
+                    component="span"
+                    sx={{
+                      width: 8,
+                      height: 8,
+                      borderRadius: '50%',
+                      backgroundColor: '#4ade80',
+                      boxShadow: '0 0 0 3px rgba(74, 222, 128, 0.28)',
+                      ml: '8px !important',
+                    }}
+                  />
+                }
                 label="กำลังคุมสอบสด"
                 size="small"
                 sx={{
-                  backgroundColor: '#dcfce7',
-                  color: '#166534',
-                  border: '1px solid #86efac',
-                  fontWeight: 800,
+                  backgroundColor: 'rgba(255, 255, 255, 0.16)',
+                  color: '#ffffff',
+                  border: '1px solid rgba(255, 255, 255, 0.26)',
+                  backdropFilter: 'blur(6px)',
+                  fontWeight: 700,
+                  borderRadius: '999px',
                 }}
               />
               {currentRoom && (
@@ -457,11 +509,12 @@ export default function TeacherDashboard({
                   label={`รหัสห้อง: ${currentRoom.roomCode}`}
                   size="small"
                   sx={{
-                    backgroundColor: '#dbeafe',
-                    color: '#1e40af',
-                    border: '1px solid #93c5fd',
-                    fontWeight: 800,
+                    backgroundColor: 'rgba(15, 23, 42, 0.22)',
+                    color: '#e0e7ff',
+                    border: '1px solid rgba(255, 255, 255, 0.22)',
+                    fontWeight: 700,
                     fontFamily: 'monospace',
+                    borderRadius: '999px',
                   }}
                 />
               )}
@@ -469,37 +522,77 @@ export default function TeacherDashboard({
 
             <Typography
               component="h2"
-              variant="h5"
+              variant="h4"
               sx={{
                 fontWeight: 800,
-                color: 'text.primary',
-                fontSize: { xs: '1.25rem', sm: '1.5rem' },
-                lineHeight: 1.35,
+                color: '#ffffff',
+                fontSize: { xs: '1.35rem', sm: '1.75rem' },
+                lineHeight: 1.3,
+                letterSpacing: '-0.015em',
               }}
             >
               {currentRoom ? currentRoom.title : 'ยังไม่ได้เลือกห้องสอบ'}
             </Typography>
+            <Typography
+              variant="body2"
+              sx={{
+                color: 'rgba(224, 231, 255, 0.92)',
+                mt: 0.75,
+                fontSize: '0.88rem',
+              }}
+            >
+              ติดตามสถานะผู้เข้าสอบแบบเรียลไทม์ ตรวจจับการหลุดเต็มจอ สลับแท็บ และการส่งข้อสอบอัตโนมัติทุก 5 วินาที
+            </Typography>
           </Box>
 
-          {/* Room Switcher + Create Room CTA */}
+          {/* Frosted Glass Room Selector + Crisp White CTA */}
           <Stack
             direction={{ xs: 'column', sm: 'row' }}
             spacing={1.5}
-            alignItems={{ xs: 'stretch', sm: 'center' }}
-            sx={{ flexShrink: 0 }}
+            alignItems={{ xs: 'stretch', sm: 'flex-end' }}
+            sx={{ flexShrink: 0, position: 'relative', zIndex: 1 }}
           >
             {rooms.length > 0 && (
-              <FormControl size="small" sx={{ minWidth: { xs: '100%', sm: 260 } }}>
-                <InputLabel id="dashboard-room-select-label">เลือกห้องสอบ</InputLabel>
+              <Box sx={{ minWidth: { xs: '100%', sm: 270 } }}>
+                <Typography
+                  component="label"
+                  htmlFor="dashboard-room-select"
+                  variant="caption"
+                  sx={{
+                    display: 'block',
+                    color: 'rgba(224, 231, 255, 0.9)',
+                    fontWeight: 600,
+                    mb: 0.5,
+                    fontSize: '0.76rem',
+                  }}
+                >
+                  เลือกห้องสอบ
+                </Typography>
                 <Select
-                  labelId="dashboard-room-select-label"
-                  label="เลือกห้องสอบ"
+                  id="dashboard-room-select"
+                  size="small"
+                  fullWidth
                   value={selectedRoomCode}
                   onChange={(e) => setSelectedRoomCode(e.target.value)}
                   sx={{
-                    backgroundColor: '#ffffff',
+                    backgroundColor: 'rgba(255, 255, 255, 0.14)',
+                    color: '#ffffff',
                     fontWeight: 700,
-                    borderRadius: 2.5,
+                    borderRadius: '12px',
+                    backdropFilter: 'blur(8px)',
+                    '& .MuiOutlinedInput-notchedOutline': {
+                      borderColor: 'rgba(255, 255, 255, 0.28)',
+                    },
+                    '&:hover .MuiOutlinedInput-notchedOutline': {
+                      borderColor: 'rgba(255, 255, 255, 0.55)',
+                    },
+                    '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
+                      borderColor: '#ffffff',
+                      borderWidth: 2,
+                    },
+                    '& .MuiSelect-icon': {
+                      color: '#ffffff',
+                    },
                   }}
                 >
                   {rooms.map((r) => (
@@ -508,29 +601,40 @@ export default function TeacherDashboard({
                     </MenuItem>
                   ))}
                 </Select>
-              </FormControl>
+              </Box>
             )}
 
             <Button
               variant="contained"
-              color="primary"
               onClick={onOpenCreateRoom}
               startIcon={<PlusCircle className="w-4 h-4" aria-hidden="true" />}
-              sx={{ whiteSpace: 'nowrap', px: 2.5 }}
+              sx={{
+                whiteSpace: 'nowrap',
+                px: 2.5,
+                height: 40,
+                borderRadius: '12px',
+                backgroundColor: '#ffffff',
+                color: '#1d4ed8',
+                fontWeight: 800,
+                boxShadow: '0 4px 14px rgba(15, 23, 42, 0.15)',
+                '&:hover': {
+                  backgroundColor: '#eff6ff',
+                  boxShadow: '0 6px 18px rgba(15, 23, 42, 0.2)',
+                },
+              }}
             >
               สร้างห้องสอบใหม่
             </Button>
           </Stack>
         </Box>
 
-        {/* Row 2: Room Credentials (PIN & URL) + Quick Actions */}
+        {/* Bottom Attached Action & Credentials Bar */}
         {currentRoom && (
           <Box
             sx={{
-              px: { xs: 2.5, sm: 3 },
+              px: { xs: 2.5, sm: 3.25 },
               py: 2,
-              backgroundColor: '#f8fafc',
-              borderTop: '1px solid #e2e8f0',
+              backgroundColor: '#ffffff',
               display: 'flex',
               flexDirection: { xs: 'column', xl: 'row' },
               alignItems: { xs: 'stretch', xl: 'center' },
@@ -554,13 +658,13 @@ export default function TeacherDashboard({
                   gap: 1.5,
                   px: 1.75,
                   py: 0.75,
-                  borderRadius: 2.5,
-                  backgroundColor: '#fef3c7',
-                  border: '1px solid #f59e0b',
+                  borderRadius: '12px',
+                  backgroundColor: '#fffbeb',
+                  border: '1px solid #fcd34d',
                 }}
               >
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                  <KeyRound className="w-4 h-4 text-amber-800 shrink-0" aria-hidden="true" />
+                  <KeyRound className="w-4 h-4 text-amber-600 shrink-0" aria-hidden="true" />
                   <Typography variant="caption" sx={{ fontWeight: 700, color: '#92400e' }}>
                     Exit PIN:
                   </Typography>
@@ -587,8 +691,9 @@ export default function TeacherDashboard({
                       aria-label={showExitPin ? 'ซ่อนรหัส Exit PIN' : 'แสดงรหัส Exit PIN'}
                       onClick={() => setShowExitPin((visible) => !visible)}
                       sx={{
-                        color: '#78350f',
-                        backgroundColor: 'rgba(255, 255, 255, 0.7)',
+                        color: '#92400e',
+                        backgroundColor: 'rgba(255, 255, 255, 0.85)',
+                        borderRadius: '8px',
                         '&:hover': { backgroundColor: '#ffffff' },
                       }}
                     >
@@ -601,8 +706,9 @@ export default function TeacherDashboard({
                       aria-label="คัดลอกรหัส Exit PIN"
                       onClick={handleCopyPin}
                       sx={{
-                        color: copiedPin ? '#166534' : '#78350f',
-                        backgroundColor: 'rgba(255, 255, 255, 0.7)',
+                        color: copiedPin ? '#059669' : '#92400e',
+                        backgroundColor: 'rgba(255, 255, 255, 0.85)',
+                        borderRadius: '8px',
                         '&:hover': { backgroundColor: '#ffffff' },
                       }}
                     >
@@ -620,14 +726,14 @@ export default function TeacherDashboard({
                   gap: 1,
                   px: 1.75,
                   py: 0.75,
-                  borderRadius: 2.5,
-                  backgroundColor: '#ffffff',
+                  borderRadius: '12px',
+                  backgroundColor: '#f8fafc',
                   border: '1px solid #cbd5e1',
                   minWidth: 0,
                   maxWidth: { xs: '100%', md: 420 },
                 }}
               >
-                <Link2 className="w-4 h-4 text-slate-600 shrink-0" aria-hidden="true" />
+                <Link2 className="w-4 h-4 text-blue-600 shrink-0" aria-hidden="true" />
                 <Typography
                   variant="body2"
                   noWrap
@@ -635,7 +741,8 @@ export default function TeacherDashboard({
                   sx={{
                     fontFamily: 'monospace',
                     fontSize: '0.82rem',
-                    color: '#1e40af',
+                    color: '#1d4ed8',
+                    fontWeight: 600,
                     flex: 1,
                     minWidth: 0,
                   }}
@@ -649,8 +756,9 @@ export default function TeacherDashboard({
                     onClick={handleCopyLink}
                     disabled={!currentRoom.examUrl}
                     sx={{
-                      color: copiedLink ? '#166534' : '#334155',
-                      '&:hover': { backgroundColor: '#f1f5f9' },
+                      color: copiedLink ? '#059669' : '#334155',
+                      borderRadius: '8px',
+                      '&:hover': { backgroundColor: '#e2e8f0' },
                     }}
                   >
                     {copiedLink ? <Check className="w-4 h-4" aria-hidden="true" /> : <Copy className="w-4 h-4" aria-hidden="true" />}
@@ -660,24 +768,34 @@ export default function TeacherDashboard({
             </Stack>
 
             {/* Quick Tool Buttons */}
-            <Stack direction="row" spacing={1.25} flexWrap="wrap" useFlexGap alignItems="center">
+            <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap alignItems="center">
               <Button
                 variant="outlined"
-                color="secondary"
                 size="small"
                 onClick={() => onOpenQR(currentRoom)}
-                startIcon={<QrCode className="w-4 h-4" aria-hidden="true" />}
-                sx={{ borderColor: '#cbd5e1', backgroundColor: '#ffffff' }}
+                startIcon={<QrCode className="w-4 h-4 text-blue-600" aria-hidden="true" />}
+                sx={{
+                  borderColor: '#cbd5e1',
+                  backgroundColor: '#ffffff',
+                  color: '#0f172a',
+                  borderRadius: '10px',
+                  '&:hover': { borderColor: '#2563eb', backgroundColor: '#eff6ff' },
+                }}
               >
                 QR Code
               </Button>
               <Button
                 variant="outlined"
-                color="secondary"
                 size="small"
                 onClick={() => onOpenProjector(currentRoom)}
-                startIcon={<Tv className="w-4 h-4" aria-hidden="true" />}
-                sx={{ borderColor: '#cbd5e1', backgroundColor: '#ffffff' }}
+                startIcon={<Tv className="w-4 h-4 text-indigo-600" aria-hidden="true" />}
+                sx={{
+                  borderColor: '#cbd5e1',
+                  backgroundColor: '#ffffff',
+                  color: '#0f172a',
+                  borderRadius: '10px',
+                  '&:hover': { borderColor: '#4f46e5', backgroundColor: '#eef2ff' },
+                }}
               >
                 ฉายจอ
               </Button>
@@ -687,8 +805,9 @@ export default function TeacherDashboard({
                   borderColor: '#cbd5e1',
                   backgroundColor: '#ffffff',
                   color: '#0f172a',
+                  borderRadius: '10px',
                   minHeight: 36,
-                  '&:hover': { borderColor: '#64748b', backgroundColor: '#f8fafc' },
+                  '&:hover': { borderColor: '#2563eb', backgroundColor: '#eff6ff' },
                 }}
               />
               <Button
@@ -704,9 +823,14 @@ export default function TeacherDashboard({
                   )
                 }
                 sx={{
+                  borderRadius: '10px',
                   borderColor: soundEnabled ? '#93c5fd' : '#cbd5e1',
-                  backgroundColor: soundEnabled ? '#eff6ff' : '#ffffff',
-                  color: soundEnabled ? '#1e40af' : '#475569',
+                  backgroundColor: soundEnabled ? '#eff6ff' : '#f8fafc',
+                  color: soundEnabled ? '#1d4ed8' : '#64748b',
+                  '&:hover': {
+                    borderColor: soundEnabled ? '#2563eb' : '#94a3b8',
+                    backgroundColor: soundEnabled ? '#dbeafe' : '#f1f5f9',
+                  },
                 }}
               >
                 {soundEnabled ? 'เสียงเตือน: เปิด' : 'เสียงเตือน: ปิด'}
@@ -716,14 +840,14 @@ export default function TeacherDashboard({
         )}
       </Paper>
 
-      {/* 2. 4 INTERACTIVE KPI METRIC CARDS (Click to Filter Table) */}
+      {/* 2. 4 CRISP KPI METRIC CARDS (Click to Filter Table) */}
       <Box
         component="section"
         aria-label="สรุปสถานะนักศึกษาในห้องสอบ"
         sx={{
           display: 'grid',
           gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', lg: 'repeat(4, 1fr)' },
-          gap: 2.5,
+          gap: 2.25,
         }}
       >
         {kpiCards.map((card) => {
@@ -738,94 +862,254 @@ export default function TeacherDashboard({
               onClick={() => setStatusFilter(card.id)}
               sx={{
                 display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'flex-start',
-                gap: 2,
+                flexDirection: 'column',
+                alignItems: 'stretch',
+                justifyContent: 'space-between',
+                gap: 1.5,
                 p: 2.5,
-                borderRadius: 3.5,
+                borderRadius: '16px',
                 textAlign: 'left',
                 backgroundColor: isSelected ? card.activeBg : '#ffffff',
                 border: isSelected ? `2px solid ${card.accentBorder}` : '1px solid #e2e8f0',
                 boxShadow: isSelected
-                  ? '0 4px 14px -2px rgba(15, 23, 42, 0.08)'
-                  : '0 1px 3px rgba(15, 23, 42, 0.04)',
-                transition: 'border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease',
+                  ? card.activeShadow
+                  : '0 2px 8px rgba(15, 23, 42, 0.04)',
+                transition: 'transform 0.15s ease, border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease',
                 '&:hover': {
+                  transform: 'translateY(-2px)',
                   borderColor: card.accentBorder,
-                  boxShadow: '0 4px 14px -2px rgba(15, 23, 42, 0.08)',
+                  boxShadow: card.activeShadow,
                 },
                 '&:focus-visible': {
-                  outline: '3px solid #1d4ed8',
+                  outline: '3px solid #2563eb',
                   outlineOffset: '2px',
                 },
               }}
             >
-              <Box
-                aria-hidden="true"
-                sx={{
-                  width: 48,
-                  height: 48,
-                  borderRadius: 3,
-                  backgroundColor: card.iconBg,
-                  color: card.iconColor,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  flexShrink: 0,
-                }}
-              >
-                <IconComp className="w-6 h-6" />
-              </Box>
-              <Box sx={{ flex: 1, minWidth: 0 }}>
+              {/* Top Row: Label + Tinted Icon Badge */}
+              <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1.5 }}>
                 <Typography
                   variant="body2"
-                  sx={{ fontWeight: 700, color: '#334155', fontSize: '0.875rem', lineHeight: 1.3 }}
+                  sx={{ fontWeight: 700, color: '#475569', fontSize: '0.86rem', lineHeight: 1.35 }}
                 >
                   {card.label}
                 </Typography>
-                {loading && students.length === 0 ? (
-                  <Skeleton variant="text" width={72} height={36} sx={{ borderRadius: 1, mt: 0.5 }} />
-                ) : (
-                  <Typography
-                    variant="h5"
-                    sx={{
-                      fontWeight: 900,
-                      color: card.valueColor,
-                      mt: 0.25,
-                      fontSize: '1.65rem',
-                      fontVariantNumeric: 'tabular-nums',
-                      lineHeight: 1.2,
-                    }}
-                  >
-                    {card.count}{' '}
-                    <Typography component="span" sx={{ fontSize: '0.9rem', fontWeight: 700, color: '#475569' }}>
+                <Box
+                  aria-hidden="true"
+                  sx={{
+                    width: 40,
+                    height: 40,
+                    borderRadius: '12px',
+                    backgroundColor: card.iconBg,
+                    color: card.iconColor,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    flexShrink: 0,
+                  }}
+                >
+                  <IconComp className="w-5 h-5" />
+                </Box>
+              </Box>
+
+              {/* Middle Row: Big Number + Unit + Status Pill */}
+              {loading && students.length === 0 ? (
+                <Skeleton variant="text" width={96} height={42} sx={{ borderRadius: 1 }} />
+              ) : (
+                <Box sx={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 1, flexWrap: 'wrap' }}>
+                  <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 0.75 }}>
+                    <Typography
+                      variant="h4"
+                      sx={{
+                        fontWeight: 800,
+                        color: card.valueColor,
+                        fontSize: '2rem',
+                        fontVariantNumeric: 'tabular-nums',
+                        lineHeight: 1.1,
+                        letterSpacing: '-0.02em',
+                      }}
+                    >
+                      {card.count}
+                    </Typography>
+                    <Typography component="span" sx={{ fontSize: '0.9rem', fontWeight: 700, color: '#64748b' }}>
                       คน
                     </Typography>
-                  </Typography>
-                )}
-              </Box>
+                  </Box>
+                  <Box
+                    component="span"
+                    sx={{
+                      px: 1.15,
+                      py: 0.3,
+                      borderRadius: '999px',
+                      fontSize: '0.74rem',
+                      fontWeight: 700,
+                      backgroundColor: card.badgeBg,
+                      color: card.badgeColor,
+                    }}
+                  >
+                    {card.badge}
+                  </Box>
+                </Box>
+              )}
+
+              {/* Bottom Helper Line */}
+              <Typography
+                variant="caption"
+                sx={{
+                  fontWeight: 600,
+                  color: card.helperColor,
+                  fontSize: '0.78rem',
+                  lineHeight: 1.4,
+                }}
+              >
+                {card.helper}
+              </Typography>
             </ButtonBase>
           );
         })}
       </Box>
 
-      {/* 3. SPACIOUS LOWER SECTION: FULL-WIDTH ON LAPTOPS, SIDE-BY-SIDE ON WIDE MONITORS (xl) */}
+      {/* 2.5 COMPACT STATUS GUIDE STRIP */}
       <Box
         sx={{
+          p: 1.5,
+          borderRadius: '16px',
+          backgroundColor: '#eef2f9',
+          border: '1px solid #dde6f5',
           display: 'grid',
-          gridTemplateColumns: { xs: '1fr', xl: 'minmax(0, 1fr) 400px' },
-          gap: 3.5,
-          alignItems: 'start',
+          gridTemplateColumns: { xs: '1fr', md: 'repeat(3, 1fr)' },
+          gap: 1.5,
         }}
       >
-        {/* Left / Primary: Students Monitoring Table */}
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 1.5,
+            p: 1.5,
+            borderRadius: '12px',
+            backgroundColor: '#ffffff',
+            border: '1px solid #e2e8f0',
+          }}
+        >
+          <Box
+            aria-hidden="true"
+            sx={{
+              width: 34,
+              height: 34,
+              borderRadius: '10px',
+              backgroundColor: '#ecfdf5',
+              color: '#059669',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              flexShrink: 0,
+            }}
+          >
+            <CheckCircle className="w-4 h-4" />
+          </Box>
+          <Box sx={{ minWidth: 0 }}>
+            <Typography variant="caption" sx={{ fontWeight: 800, color: '#0f172a', display: 'block' }}>
+              สถานะปกติ (ในจอ)
+            </Typography>
+            <Typography variant="caption" sx={{ color: '#059669', fontWeight: 600, fontSize: '0.75rem' }}>
+              อยู่ในโหมดเต็มจอปกติ ไม่พบการสลับแท็บ
+            </Typography>
+          </Box>
+        </Box>
+
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 1.5,
+            p: 1.5,
+            borderRadius: '12px',
+            backgroundColor: '#ffffff',
+            border: '1px solid #e2e8f0',
+          }}
+        >
+          <Box
+            aria-hidden="true"
+            sx={{
+              width: 34,
+              height: 34,
+              borderRadius: '10px',
+              backgroundColor: '#fef2f2',
+              color: '#dc2626',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              flexShrink: 0,
+            }}
+          >
+            <AlertTriangle className="w-4 h-4" />
+          </Box>
+          <Box sx={{ minWidth: 0 }}>
+            <Typography variant="caption" sx={{ fontWeight: 800, color: '#0f172a', display: 'block' }}>
+              หลุดจอ / สลับแท็บ
+            </Typography>
+            <Typography variant="caption" sx={{ color: '#dc2626', fontWeight: 600, fontSize: '0.75rem' }}>
+              แจ้งเตือนทันทีพร้อมบันทึกในเหตุการณ์สดด้านล่าง
+            </Typography>
+          </Box>
+        </Box>
+
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 1.5,
+            p: 1.5,
+            borderRadius: '12px',
+            backgroundColor: '#ffffff',
+            border: '1px solid #e2e8f0',
+          }}
+        >
+          <Box
+            aria-hidden="true"
+            sx={{
+              width: 34,
+              height: 34,
+              borderRadius: '10px',
+              backgroundColor: '#eef2ff',
+              color: '#4f46e5',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              flexShrink: 0,
+            }}
+          >
+            <CheckCircle2 className="w-4 h-4" />
+          </Box>
+          <Box sx={{ minWidth: 0 }}>
+            <Typography variant="caption" sx={{ fontWeight: 800, color: '#0f172a', display: 'block' }}>
+              ส่งข้อสอบเรียบร้อย
+            </Typography>
+            <Typography variant="caption" sx={{ color: '#4f46e5', fontWeight: 600, fontSize: '0.75rem' }}>
+              ส่งคำตอบแล้ว · คลิกการ์ดด้านบนเพื่อกรองรายชื่อได้
+            </Typography>
+          </Box>
+        </Box>
+      </Box>
+
+      {/* 3. FULL-WIDTH STACKED SECTIONS: STUDENT TABLE THEN LIVE AUDIT LOG (NO SIDE COLUMN SPLIT) */}
+      <Box
+        sx={{
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 3,
+        }}
+      >
+        {/* Primary: Full-width Students Monitoring Table */}
         <Paper
           component="section"
           aria-label="รายชื่อนักศึกษาในห้องสอบ"
-          elevation={1}
+          elevation={0}
           sx={{
-            borderRadius: 3.5,
+            borderRadius: '16px',
             border: '1px solid #e2e8f0',
+            boxShadow: '0 2px 10px rgba(15, 23, 42, 0.04)',
             overflow: 'hidden',
             display: 'flex',
             flexDirection: 'column',
@@ -845,24 +1129,60 @@ export default function TeacherDashboard({
               gap: 2,
             }}
           >
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, flexWrap: 'wrap' }}>
-              <Users className="w-5 h-5 text-blue-700 shrink-0" aria-hidden="true" />
-              <Typography component="h3" variant="subtitle1" sx={{ fontWeight: 800, color: 'text.primary' }}>
-                รายชื่อนักศึกษาในห้องสอบ ({filteredStudents.length} คน)
-              </Typography>
-              {statusFilter !== 'ALL' && (
-                <Chip
-                  label="ล้างตัวกรอง"
-                  size="small"
-                  onDelete={() => setStatusFilter('ALL')}
-                  onClick={() => setStatusFilter('ALL')}
-                  sx={{
-                    backgroundColor: '#eff6ff',
-                    color: '#1e40af',
-                    border: '1px solid #bfdbfe',
-                  }}
-                />
-              )}
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap' }}>
+              <Box
+                aria-hidden="true"
+                sx={{
+                  width: 40,
+                  height: 40,
+                  borderRadius: '12px',
+                  backgroundColor: '#eff6ff',
+                  color: '#2563eb',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  flexShrink: 0,
+                }}
+              >
+                <Users className="w-5 h-5" />
+              </Box>
+              <Box>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
+                  <Typography component="h3" variant="subtitle1" sx={{ fontWeight: 800, color: 'text.primary' }}>
+                    รายชื่อนักศึกษาในห้องสอบ
+                  </Typography>
+                  <Chip
+                    label={`${filteredStudents.length} คน`}
+                    size="small"
+                    sx={{
+                      height: 24,
+                      backgroundColor: '#eff6ff',
+                      color: '#1d4ed8',
+                      border: '1px solid #bfdbfe',
+                      fontWeight: 800,
+                      borderRadius: '999px',
+                    }}
+                  />
+                  {statusFilter !== 'ALL' && (
+                    <Chip
+                      label="ล้างตัวกรอง"
+                      size="small"
+                      onDelete={() => setStatusFilter('ALL')}
+                      onClick={() => setStatusFilter('ALL')}
+                      sx={{
+                        height: 24,
+                        backgroundColor: '#fef2f2',
+                        color: '#b91c1c',
+                        border: '1px solid #fecaca',
+                        borderRadius: '999px',
+                      }}
+                    />
+                  )}
+                </Box>
+                <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block' }}>
+                  ตรวจสอบสถานะปัจจุบัน จำนวนครั้งที่หลุดจอ เวลาเข้าสอบ และเวลาส่งข้อสอบ
+                </Typography>
+              </Box>
             </Box>
 
             <Stack

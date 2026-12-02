@@ -4,43 +4,43 @@ export const theme = createTheme({
   palette: {
     mode: 'light',
     primary: {
-      main: '#1d4ed8', // Contrast 6.70:1 on #ffffff (WCAG AA/AAA)
+      main: '#2563eb', // Vibrant Royal Blue
       light: '#dbeafe',
-      dark: '#1e40af',
+      dark: '#1d4ed8',
       contrastText: '#ffffff',
     },
     secondary: {
-      main: '#0f172a', // Deep Slate (17.4:1 on #ffffff)
+      main: '#0f172a', // Deep Slate
       light: '#334155',
       dark: '#020617',
       contrastText: '#ffffff',
     },
     error: {
-      main: '#b91c1c', // Contrast 6.47:1 with #ffffff (WCAG AA)
+      main: '#dc2626', // Crisp Crimson
       light: '#fee2e2',
-      dark: '#991b1b',
+      dark: '#b91c1c',
       contrastText: '#ffffff',
     },
     warning: {
-      main: '#b45309', // Contrast 5.02:1 with #ffffff (WCAG AA)
+      main: '#d97706', // Warm Amber
       light: '#fef3c7',
-      dark: '#92400e',
+      dark: '#b45309',
       contrastText: '#ffffff',
     },
     success: {
-      main: '#15803d', // Contrast 5.02:1 with #ffffff (WCAG AA)
-      light: '#dcfce7',
-      dark: '#166534',
+      main: '#059669', // Vibrant Emerald
+      light: '#d1fae5',
+      dark: '#047857',
       contrastText: '#ffffff',
     },
     info: {
-      main: '#0369a1', // Contrast 5.93:1 with #ffffff (WCAG AA)
+      main: '#0284c7', // Crisp Sky Blue
       light: '#e0f2fe',
-      dark: '#075985',
+      dark: '#0369a1',
       contrastText: '#ffffff',
     },
     background: {
-      default: '#f8fafc',
+      default: '#f4f6fb',
       paper: '#ffffff',
     },
     text: {
@@ -95,10 +95,10 @@ export const theme = createTheme({
           fontSize: '0.8125rem',
         },
         containedPrimary: {
-          backgroundColor: '#1d4ed8',
+          backgroundColor: '#2563eb',
           '&:hover': {
-            backgroundColor: '#1e40af',
-            boxShadow: '0 4px 12px rgba(29, 78, 216, 0.25)',
+            backgroundColor: '#1d4ed8',
+            boxShadow: '0 4px 12px rgba(37, 99, 235, 0.28)',
           },
         },
       },
