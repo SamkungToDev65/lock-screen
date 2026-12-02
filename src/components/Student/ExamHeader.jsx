@@ -1,14 +1,5 @@
 import React from 'react';
-import {
-  Button,
-  Box,
-  Typography,
-  IconButton,
-  Tooltip,
-  Menu,
-  MenuItem,
-  Divider,
-} from '@mui/material';
+import { Tooltip } from '@mui/material';
 import {
   Lock,
   Unlock,
@@ -19,186 +10,241 @@ import {
   WifiOff,
   Info,
   Eye,
-  Menu as MenuIcon,
-  Search,
+  EyeOff,
   ZoomIn,
   ZoomOut,
+  RotateCw,
 } from 'lucide-react';
 import { formatDuration as formatTime } from '../../utils/time';
 
-/** Top HUD: exam/student identity, timer, connection and the tools menu. */
-export default function ExamHeader({ documentZoom, elapsedSeconds, isOnline, openExitModal, room, setDocumentZoom, setInfoModalOpen, setToolsMenuAnchor, student, toolsMenuAnchor, violations }) {
+/**
+ * Responsive Top HUD for ExamLockScreen:
+ * - Mobile (< md): Identity + Timer + Warning badge + Primary Exit button (other QOL tools live in the thumb-friendly bottom dock).
+ * - iPad / Tablet & Desktop (>= md): All key controls (Zoom, Watermark, Reload, Info, Submit/Exit) directly accessible outside without a hidden menu.
+ */
+export default function ExamHeader({
+  documentZoom,
+  elapsedSeconds,
+  isOnline,
+  openExitModal,
+  onRequestReload,
+  room,
+  setDocumentZoom,
+  setInfoModalOpen,
+  setWatermarkEnabled,
+  student,
+  violations,
+  watermarkEnabled,
+}) {
+  const handleZoomOut = () =>
+    setDocumentZoom((zoom) => Math.max(0.7, Number((zoom - 0.1).toFixed(1))));
+  const handleZoomIn = () =>
+    setDocumentZoom((zoom) => Math.min(2.0, Number((zoom + 0.1).toFixed(1))));
+  const handleZoomReset = () => setDocumentZoom(1);
+
   return (
-    <header className="h-14 sm:h-16 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 px-2.5 sm:px-4 flex items-center justify-between text-white shrink-0 z-30 shadow-lg">
-      {/* LEFT: Room Title, Room Code, and Student Profile */}
-      <div className="flex items-center space-x-2 sm:space-x-3 min-w-0">
-        <div className="relative w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 flex items-center justify-center text-white shadow-md shadow-blue-500/20 shrink-0">
-          <Lock className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
-          <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 bg-emerald-500 rounded-full ring-2 ring-slate-900 animate-ping" />
-          <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 bg-emerald-500 rounded-full ring-2 ring-slate-900" />
+    <header
+      className="bg-slate-900/95 backdrop-blur-md border-b border-slate-800 px-2.5 sm:px-4 flex items-center justify-between gap-2 text-white shrink-0 z-30 shadow-lg"
+      style={{
+        minHeight: '3.5rem',
+        paddingTop: 'max(0.4rem, env(safe-area-inset-top))',
+        paddingBottom: '0.4rem',
+      }}
+    >
+      {/* LEFT: Room Identity & Student Profile */}
+      <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1 lg:flex-initial">
+        <div className="relative w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white shadow-md shadow-blue-500/20 shrink-0">
+          <Lock className="w-4 h-4" aria-hidden="true" />
+          <span
+            className={`absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full ring-2 ring-slate-900 ${
+              isOnline ? 'bg-emerald-400' : 'bg-amber-400 animate-pulse'
+            }`}
+          />
         </div>
 
         <div className="min-w-0 flex flex-col justify-center">
-          <div className="flex items-center space-x-1.5 truncate">
-            <span className="font-bold text-xs sm:text-sm text-white truncate max-w-[120px] xs:max-w-[160px] sm:max-w-[220px] md:max-w-[320px]">
+          <div className="flex items-center gap-1.5 min-w-0">
+            <span className="font-bold text-xs sm:text-sm text-white truncate max-w-[130px] sm:max-w-[200px] lg:max-w-[260px]">
               {room.title || 'ห้องสอบออนไลน์'}
             </span>
-            <span className="font-mono text-[9px] sm:text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-brand-300 border border-slate-700 font-bold shrink-0">
-              {room.roomCode}
-            </span>
+            {room.roomCode && (
+              <span className="hidden xs:inline-block font-mono text-[10px] px-1.5 py-0.5 rounded-md bg-slate-800 text-blue-300 border border-slate-700 font-bold shrink-0">
+                {room.roomCode}
+              </span>
+            )}
           </div>
 
-          <div className="flex items-center space-x-1.5 text-[10px] sm:text-[11px] text-slate-400">
-            <span className="truncate max-w-[120px] sm:max-w-[180px] text-slate-300 font-medium hidden xs:inline">
+          <div className="flex items-center gap-1.5 text-[11px] text-slate-300 min-w-0">
+            <span className="truncate max-w-[110px] sm:max-w-[160px] font-medium">
               {student.studentName}
             </span>
-            <span className="font-mono text-slate-400 font-semibold">
+            <span className="font-mono text-slate-400 font-semibold shrink-0">
               ({student.studentId})
             </span>
           </div>
         </div>
       </div>
 
-      {/* CENTER: Live Timer & Connection Status */}
-      <div className="flex items-center space-x-2 shrink-0 mx-1">
-        <div className="flex items-center space-x-1.5 bg-slate-800/90 px-2 sm:px-3 py-1 rounded-full border border-slate-700 text-slate-200 shadow-inner">
-          <Clock className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-blue-400 shrink-0" />
-          <span className="text-[11px] sm:text-xs font-mono font-bold tracking-tight">
+      {/* CENTER: Timer + Connection + Warning Status */}
+      <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        {/* Elapsed Timer */}
+        <div
+          className="flex items-center gap-1.5 bg-slate-800/90 px-2.5 py-1.5 rounded-xl border border-slate-700 text-slate-100"
+          title="เวลาที่ใช้ในการสอบ"
+        >
+          <Clock className="w-3.5 h-3.5 text-blue-400 shrink-0" aria-hidden="true" />
+          <span className="text-xs font-mono font-bold tracking-tight tabular-nums">
             {formatTime(elapsedSeconds)}
           </span>
         </div>
 
-        <div className="hidden md:flex items-center space-x-1 px-2 py-1 rounded-full bg-slate-800/60 border border-slate-700/60 text-[10px] font-mono">
+        {/* Online / Offline Status (iPad & Desktop) */}
+        <div
+          className={`hidden xl:flex items-center gap-1 px-2.5 py-1.5 rounded-xl border text-[11px] font-bold ${
+            isOnline
+              ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
+              : 'bg-amber-500/15 border-amber-500/40 text-amber-300'
+          }`}
+        >
           {isOnline ? (
             <>
-              <Wifi className="w-3 h-3 text-emerald-400" />
-              <span className="text-emerald-400 font-bold">ONLINE</span>
+              <Wifi className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>ออนไลน์</span>
             </>
           ) : (
             <>
-              <WifiOff className="w-3 h-3 text-amber-400 animate-pulse" />
-              <span className="text-amber-400 font-bold">RECONNECTING</span>
+              <WifiOff className="w-3.5 h-3.5 animate-pulse" aria-hidden="true" />
+              <span>ออฟไลน์</span>
             </>
           )}
         </div>
+
+        {/* Violation / Normal Status Badge */}
+        <button
+          type="button"
+          onClick={() => setInfoModalOpen(true)}
+          title={violations > 0 ? `มีการแจ้งเตือน ${violations} ครั้ง (กดดูรายละเอียด)` : 'สถานะปกติ'}
+          className={`touch-manipulation flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-xl border text-xs font-bold transition-colors ${
+            violations > 0
+              ? 'bg-red-500/20 border-red-400/50 text-red-200 hover:bg-red-500/30'
+              : 'hidden sm:flex bg-emerald-500/10 border-emerald-500/30 text-emerald-300 hover:bg-emerald-500/20'
+          }`}
+        >
+          {violations > 0 ? (
+            <>
+              <AlertTriangle className="w-3.5 h-3.5 text-red-400 shrink-0" aria-hidden="true" />
+              <span className="tabular-nums">เตือน {violations}</span>
+            </>
+          ) : (
+            <>
+              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" aria-hidden="true" />
+              <span className="hidden lg:inline">ปกติ</span>
+            </>
+          )}
+        </button>
       </div>
 
-      {/* RIGHT: keep one large, easy-to-hit menu control */}
-      <div className="flex items-center shrink-0">
-        <Tooltip title="เมนูเครื่องมือ">
-          <IconButton
-            aria-label={`เปิดเมนูเครื่องมือ${violations > 0 ? ` มีการแจ้งเตือน ${violations} ครั้ง` : ''}`}
-            aria-haspopup="menu"
-            aria-expanded={Boolean(toolsMenuAnchor)}
-            aria-controls={toolsMenuAnchor ? 'exam-tools-menu' : undefined}
-            onClick={(e) => setToolsMenuAnchor(e.currentTarget)}
-            sx={{
-              color: '#cbd5e1',
-              backgroundColor: 'rgba(255, 255, 255, 0.05)',
-              '&:hover': { backgroundColor: 'rgba(255, 255, 255, 0.1)', color: '#ffffff' },
-              width: 48,
-              height: 48,
-              borderRadius: 2,
-              outlineOffset: 2,
-              '&.Mui-focusVisible': { outline: '3px solid #93c5fd' },
-              position: 'relative',
-            }}
+      {/* RIGHT: Direct External QOL Controls (iPad/Desktop) + Primary Submit/Exit CTA (All devices) */}
+      <div className="flex items-center gap-1.5 shrink-0">
+        {/* Desktop & iPad Direct Controls */}
+        <div className="hidden md:flex items-center gap-1.5">
+          {/* Zoom Pill */}
+          <div
+            className="flex items-center bg-slate-800/90 border border-slate-700 rounded-xl p-0.5"
+            role="group"
+            aria-label="ปรับขนาดหน้าข้อสอบ"
           >
-            <MenuIcon className="w-6 h-6" aria-hidden="true" />
-            {violations > 0 && (
-              <Box
-                component="span"
-                aria-hidden="true"
-                sx={{
-                  position: 'absolute', top: 1, right: 1, minWidth: 19, height: 19,
-                  px: 0.25, borderRadius: '999px', bgcolor: '#b91c1c', color: '#fff',
-                  border: '2px solid #0f172a', fontSize: 10, fontWeight: 900,
-                  lineHeight: '15px', textAlign: 'center',
-                }}
-              >{violations > 99 ? '99+' : violations}</Box>
-            )}
-          </IconButton>
-        </Tooltip>
+            <Tooltip title="ซูมออก" arrow>
+              <button
+                type="button"
+                onClick={handleZoomOut}
+                disabled={documentZoom <= 0.7}
+                aria-label="ซูมออก"
+                className="touch-manipulation w-8 h-8 rounded-lg flex items-center justify-center text-slate-200 hover:bg-slate-700 disabled:opacity-35 transition-colors"
+              >
+                <ZoomOut className="w-4 h-4" aria-hidden="true" />
+              </button>
+            </Tooltip>
+            <Tooltip title="แตะเพื่อรีเซ็ตเป็น 100%" arrow>
+              <button
+                type="button"
+                onClick={handleZoomReset}
+                aria-label="รีเซ็ตขนาดซูม"
+                className="touch-manipulation px-1.5 h-8 rounded-lg text-xs font-mono font-bold text-slate-100 hover:bg-slate-700 tabular-nums transition-colors"
+              >
+                {Math.round(documentZoom * 100)}%
+              </button>
+            </Tooltip>
+            <Tooltip title="ซูมเข้า" arrow>
+              <button
+                type="button"
+                onClick={handleZoomIn}
+                disabled={documentZoom >= 2.0}
+                aria-label="ซูมเข้า"
+                className="touch-manipulation w-8 h-8 rounded-lg flex items-center justify-center text-slate-200 hover:bg-slate-700 disabled:opacity-35 transition-colors"
+              >
+                <ZoomIn className="w-4 h-4" aria-hidden="true" />
+              </button>
+            </Tooltip>
+          </div>
 
-        <Menu
-          id="exam-tools-menu"
-          anchorEl={toolsMenuAnchor}
-          open={Boolean(toolsMenuAnchor)}
-          onClose={() => setToolsMenuAnchor(null)}
-          anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
-          transformOrigin={{ vertical: 'top', horizontal: 'right' }}
-          PaperProps={{
-            sx: {
-              width: { xs: 'min(360px, calc(100vw - 16px))', sm: 340 },
-              maxHeight: 'min(80dvh, 560px)', overflowY: 'auto',
-              borderRadius: 2.5, p: 0.75,
-            },
-          }}
+          {/* Watermark Toggle */}
+          <Tooltip title={watermarkEnabled ? 'คลิกเพื่อปิดลายน้ำ' : 'คลิกเพื่อเปิดลายน้ำ'} arrow>
+            <button
+              type="button"
+              aria-pressed={watermarkEnabled}
+              onClick={() => setWatermarkEnabled((prev) => !prev)}
+              className={`touch-manipulation h-9 px-2.5 rounded-xl border text-xs font-bold flex items-center gap-1.5 transition-colors ${
+                watermarkEnabled
+                  ? 'bg-blue-600/25 border-blue-400/50 text-blue-100 hover:bg-blue-600/35'
+                  : 'bg-slate-800/90 border-slate-700 text-slate-300 hover:bg-slate-700 hover:text-white'
+              }`}
+            >
+              {watermarkEnabled ? (
+                <Eye className="w-4 h-4 text-blue-300 shrink-0" aria-hidden="true" />
+              ) : (
+                <EyeOff className="w-4 h-4 text-slate-400 shrink-0" aria-hidden="true" />
+              )}
+              <span className="hidden lg:inline">{watermarkEnabled ? 'ลายน้ำ: เปิด' : 'ลายน้ำ: ปิด'}</span>
+            </button>
+          </Tooltip>
+
+          {/* Safe Reload Exam Button */}
+          <Tooltip title="โหลดหน้าข้อสอบใหม่ (หากหน้าฟอร์มค้าง)" arrow>
+            <button
+              type="button"
+              onClick={onRequestReload}
+              aria-label="โหลดหน้าข้อสอบใหม่"
+              className="touch-manipulation h-9 px-2.5 rounded-xl bg-slate-800/90 border border-slate-700 text-slate-200 hover:bg-slate-700 hover:text-white text-xs font-bold flex items-center gap-1.5 transition-colors"
+            >
+              <RotateCw className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span className="hidden xl:inline">โหลดใหม่</span>
+            </button>
+          </Tooltip>
+
+          {/* Exam Info & Rules Button */}
+          <Tooltip title="ข้อมูลและกฎการสอบ" arrow>
+            <button
+              type="button"
+              onClick={() => setInfoModalOpen(true)}
+              aria-label="ข้อมูลและกฎการสอบ"
+              className="touch-manipulation w-9 h-9 rounded-xl bg-slate-800/90 border border-slate-700 text-slate-200 hover:bg-slate-700 hover:text-white flex items-center justify-center transition-colors"
+            >
+              <Info className="w-4 h-4" aria-hidden="true" />
+            </button>
+          </Tooltip>
+        </div>
+
+        {/* Primary Submit & Exit CTA (Always visible outside on Mobile, iPad, and Desktop) */}
+        <button
+          type="button"
+          onClick={openExitModal}
+          className="touch-manipulation h-9 sm:h-10 px-3 sm:px-3.5 rounded-xl bg-red-600 hover:bg-red-700 active:bg-red-800 text-white text-xs sm:text-sm font-extrabold flex items-center gap-1.5 shadow-md shadow-red-900/30 transition-colors shrink-0"
         >
-          <Box
-            role="status"
-            aria-live="polite"
-            sx={{
-              minHeight: 52, px: 1.5, display: 'flex', alignItems: 'center', gap: 1.25,
-              borderRadius: 1.5, color: violations > 0 ? '#991b1b' : '#065f46',
-              bgcolor: violations > 0 ? '#fef2f2' : '#ecfdf5', fontWeight: 800,
-            }}
-          >
-            {violations > 0 ? <AlertTriangle size={20} aria-hidden="true" /> : <CheckCircle2 size={20} aria-hidden="true" />}
-            {violations > 0 ? `การแจ้งเตือน ${violations} ครั้ง` : 'สถานะปกติ · ไม่มีการแจ้งเตือน'}
-          </Box>
-          <MenuItem
-            onClick={() => { setToolsMenuAnchor(null); setInfoModalOpen(true); }}
-            sx={{ minHeight: 48, gap: 1.25, borderRadius: 1.5, color: '#0f172a', fontWeight: 700 }}
-          >
-            <Info size={20} aria-hidden="true" /> ข้อมูลและคำแนะนำการสอบ
-          </MenuItem>
-          <MenuItem disabled sx={{ minHeight: 48, gap: 1.25, borderRadius: 1.5, color: '#334155 !important', opacity: '1 !important' }}>
-            <Eye size={20} aria-hidden="true" /> ลายน้ำระบุตัวผู้สอบเปิดอยู่ตลอด
-          </MenuItem>
-          <Divider sx={{ my: 0.75 }} />
-          <Box sx={{ px: 1.5, pt: 0.5, pb: 0.5, display: 'flex', alignItems: 'center', gap: 1, color: '#334155', fontSize: '0.9rem', fontWeight: 800 }}>
-            <Search size={17} /> ซูมเนื้อหาเอกสาร
-          </Box>
-          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', px: 0.5, pb: 0.75 }}>
-            <IconButton
-              aria-label="ซูมออก"
-              title="ซูมออก"
-              disabled={documentZoom <= 0.7}
-              onClick={() => setDocumentZoom((zoom) => Math.max(0.7, Number((zoom - 0.1).toFixed(1))))}
-              sx={{ width: 48, height: 48, '&.Mui-focusVisible': { outline: '3px solid #2563eb' } }}
-            >
-              <ZoomOut size={22} />
-            </IconButton>
-            <Typography variant="body2" sx={{ minWidth: 48, textAlign: 'center', fontWeight: 800, fontVariantNumeric: 'tabular-nums' }}>
-              {Math.round(documentZoom * 100)}%
-            </Typography>
-            <IconButton
-              aria-label="ซูมเข้า"
-              title="ซูมเข้า"
-              disabled={documentZoom >= 2.5}
-              onClick={() => setDocumentZoom((zoom) => Math.min(2.5, Number((zoom + 0.1).toFixed(1))))}
-              sx={{ width: 48, height: 48, '&.Mui-focusVisible': { outline: '3px solid #2563eb' } }}
-            >
-              <ZoomIn size={22} />
-            </IconButton>
-            <Button onClick={() => setDocumentZoom(1)} sx={{ minWidth: 64, minHeight: 44, ml: 0.5, textTransform: 'none', fontWeight: 800, color: '#1d4ed8' }}>
-              รีเซ็ต
-            </Button>
-          </Box>
-          <Divider sx={{ mb: 0.75 }} />
-          <MenuItem
-            onClick={() => { setToolsMenuAnchor(null); openExitModal(); }}
-            sx={{
-              minHeight: 50, gap: 1.25, borderRadius: 1.5, color: '#fff', bgcolor: '#b91c1c',
-              fontWeight: 800, justifyContent: 'center',
-              '&:hover': { bgcolor: '#991b1b' },
-              '&.Mui-focusVisible': { outline: '3px solid #1d4ed8', outlineOffset: 2 },
-            }}
-          >
-            <Unlock size={20} aria-hidden="true" /> ส่งข้อสอบและออก (Exit PIN)
-          </MenuItem>
-        </Menu>
+          <Unlock className="w-4 h-4 shrink-0" aria-hidden="true" />
+          <span className="hidden sm:inline">ส่งข้อสอบ / ออก</span>
+          <span className="sm:hidden">ส่ง/ออก</span>
+        </button>
       </div>
     </header>
   );

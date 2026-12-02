@@ -14,11 +14,23 @@ import {
 import {
   Info,
   Volume2,
+  Eye,
+  EyeOff,
   X,
 } from 'lucide-react';
 
-/** Exam details, rules and sound preference. */
-export default function ExamInfoDialog({ infoModalOpen, room, setInfoModalOpen, setSoundEnabled, soundEnabled, student, violations }) {
+/** Exam details, rules and sound/watermark preferences. */
+export default function ExamInfoDialog({
+  infoModalOpen,
+  room,
+  setInfoModalOpen,
+  setSoundEnabled,
+  setWatermarkEnabled,
+  soundEnabled,
+  student,
+  violations,
+  watermarkEnabled = true,
+}) {
   return (
     <Dialog
       open={infoModalOpen}
@@ -113,21 +125,41 @@ export default function ExamInfoDialog({ infoModalOpen, room, setInfoModalOpen, 
             </ul>
           </div>
 
-          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', pt: 1, borderTop: '1px solid #e2e8f0' }}>
-            <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 600 }}>
-              เสียงแจ้งเตือนการละเมิด
-            </Typography>
-            <Button
-              size="small"
-              variant={soundEnabled ? 'outlined' : 'text'}
-              color={soundEnabled ? 'primary' : 'inherit'}
-              onClick={() => setSoundEnabled((prev) => !prev)}
-              startIcon={<Volume2 className="w-3.5 h-3.5" />}
-              sx={{ textTransform: 'none', fontSize: '0.75rem', py: 0.3 }}
-            >
-              {soundEnabled ? 'เปิดเสียงอยู่' : 'ปิดเสียง'}
-            </Button>
-          </Box>
+          <Stack spacing={1.25} sx={{ pt: 1.25, borderTop: '1px solid #e2e8f0' }}>
+            {typeof setWatermarkEnabled === 'function' && (
+              <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 600 }}>
+                  ลายน้ำระบุตัวผู้สอบบนหน้าข้อสอบ
+                </Typography>
+                <Button
+                  size="small"
+                  variant={watermarkEnabled ? 'outlined' : 'text'}
+                  color={watermarkEnabled ? 'primary' : 'inherit'}
+                  onClick={() => setWatermarkEnabled((prev) => !prev)}
+                  startIcon={watermarkEnabled ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
+                  sx={{ textTransform: 'none', fontSize: '0.75rem', py: 0.3, minHeight: 34 }}
+                >
+                  {watermarkEnabled ? 'เปิดลายน้ำอยู่' : 'ปิดลายน้ำแล้ว'}
+                </Button>
+              </Box>
+            )}
+
+            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 600 }}>
+                เสียงแจ้งเตือนการละเมิด
+              </Typography>
+              <Button
+                size="small"
+                variant={soundEnabled ? 'outlined' : 'text'}
+                color={soundEnabled ? 'primary' : 'inherit'}
+                onClick={() => setSoundEnabled((prev) => !prev)}
+                startIcon={<Volume2 className="w-3.5 h-3.5" />}
+                sx={{ textTransform: 'none', fontSize: '0.75rem', py: 0.3, minHeight: 34 }}
+              >
+                {soundEnabled ? 'เปิดเสียงอยู่' : 'ปิดเสียง'}
+              </Button>
+            </Box>
+          </Stack>
         </Stack>
       </DialogContent>
 
