@@ -142,7 +142,7 @@ export default function AdminSidebar({ currentTab, onSelectTab, onOpenSettings, 
                     gap: 1.5,
                     px: 1.75,
                     py: 1.15,
-                    borderRadius: 2.5,
+                    borderRadius: '12px',
                     textAlign: 'left',
                     transition: 'background-color 0.15s ease, color 0.15s ease',
                     color: isActive ? '#ffffff' : '#e2e8f0',
@@ -247,7 +247,7 @@ export default function AdminSidebar({ currentTab, onSelectTab, onOpenSettings, 
         <Box
           sx={{
             p: 1.75,
-            borderRadius: 2.5,
+            borderRadius: '12px',
             backgroundColor: '#1e293b',
             border: '1px solid #334155',
           }}

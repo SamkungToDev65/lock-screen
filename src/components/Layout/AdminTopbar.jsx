@@ -121,7 +121,7 @@ export default function AdminTopbar({
                 gap: 1.25,
                 p: 0.75,
                 pr: { xs: 0.75, sm: 1.5 },
-                borderRadius: 3,
+                borderRadius: '12px',
                 border: '1px solid #cbd5e1',
                 backgroundColor: '#f8fafc',
                 textAlign: 'left',

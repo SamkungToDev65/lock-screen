@@ -357,25 +357,29 @@ export default function TeacherDashboard({
       label: 'นักศึกษาทั้งหมด',
       count: totalCount,
       badge: 'ทั้งหมด',
-      helper: totalCount > 0 ? 'คลิกเพื่อแสดงรายชื่อทุกคนในห้องสอบ' : 'ยังไม่มีผู้เข้าสอบในห้องนี้',
-      helperColor: '#475569',
+      helperPrefix: totalCount > 0 ? 'เข้าห้องสอบแล้ว ' : 'ยังไม่มีผู้เข้าสอบในห้องนี้',
+      helperHighlight: totalCount > 0 ? `${totalCount} คน` : '',
+      helperSuffix: '',
+      highlightColor: '#2563eb',
       icon: Users,
       iconBg: '#eff6ff',
       iconColor: '#2563eb',
       valueColor: '#0f172a',
       badgeBg: '#f1f5f9',
-      badgeColor: '#334155',
+      badgeColor: '#475569',
       accentBorder: '#2563eb',
       activeBg: '#f8fbff',
-      activeShadow: '0 8px 20px -6px rgba(37, 99, 235, 0.22)',
+      activeShadow: '0 8px 20px -6px rgba(37, 99, 235, 0.2)',
     },
     {
       id: 'ACTIVE',
       label: 'กำลังสอบปกติ (ในจอ)',
       count: activeCount,
       badge: `${pct(activeCount)}%`,
-      helper: activeCount > 0 ? `กำลังทำข้อสอบปกติ ${pct(activeCount)}% ของทั้งหมด` : 'ไม่มีผู้ที่กำลังทำข้อสอบในขณะนี้',
-      helperColor: '#059669',
+      helperPrefix: activeCount > 0 ? 'กำลังทำข้อสอบอยู่ ' : 'ไม่มีผู้ที่กำลังทำข้อสอบในขณะนี้',
+      helperHighlight: activeCount > 0 ? `${pct(activeCount)}%` : '',
+      helperSuffix: activeCount > 0 ? ' ของทั้งหมด' : '',
+      highlightColor: '#059669',
       icon: CheckCircle,
       iconBg: '#ecfdf5',
       iconColor: '#059669',
@@ -384,15 +388,17 @@ export default function TeacherDashboard({
       badgeColor: '#047857',
       accentBorder: '#059669',
       activeBg: '#f2fdf7',
-      activeShadow: '0 8px 20px -6px rgba(5, 150, 105, 0.22)',
+      activeShadow: '0 8px 20px -6px rgba(5, 150, 105, 0.2)',
     },
     {
       id: 'WARNING',
       label: 'หลุดจอ / สลับแท็บ',
       count: breachCount,
       badge: breachCount > 0 ? 'ต้องตรวจสอบ' : 'ปกติ',
-      helper: breachCount > 0 ? `พบประวัติหลุดจอ ${breachCount} คน (${pct(breachCount)}%)` : 'ยังไม่พบพฤติกรรมหลุดจอหรือสลับแท็บ',
-      helperColor: breachCount > 0 ? '#dc2626' : '#059669',
+      helperPrefix: breachCount > 0 ? 'พบประวัติหลุดจอ ' : 'ยังไม่พบประวัติหลุดจอหรือสลับแท็บ',
+      helperHighlight: breachCount > 0 ? `${breachCount} คน (${pct(breachCount)}%)` : '',
+      helperSuffix: '',
+      highlightColor: '#dc2626',
       icon: AlertTriangle,
       iconBg: breachCount > 0 ? '#fef2f2' : '#fffbeb',
       iconColor: breachCount > 0 ? '#dc2626' : '#d97706',
@@ -401,15 +407,17 @@ export default function TeacherDashboard({
       badgeColor: breachCount > 0 ? '#b91c1c' : '#b45309',
       accentBorder: '#dc2626',
       activeBg: '#fff5f5',
-      activeShadow: '0 8px 20px -6px rgba(220, 38, 38, 0.22)',
+      activeShadow: '0 8px 20px -6px rgba(220, 38, 38, 0.2)',
     },
     {
       id: 'SUBMITTED',
       label: 'ส่งข้อสอบเรียบร้อย',
       count: submittedCount,
       badge: `${pct(submittedCount)}%`,
-      helper: submittedCount > 0 ? `ส่งข้อสอบแล้ว ${pct(submittedCount)}% ของผู้เข้าสอบ` : 'ยังไม่มีผู้ส่งข้อสอบในห้องนี้',
-      helperColor: '#4f46e5',
+      helperPrefix: submittedCount > 0 ? 'ส่งคำตอบแล้ว ' : 'ยังไม่มีผู้ส่งข้อสอบในห้องนี้',
+      helperHighlight: submittedCount > 0 ? `${pct(submittedCount)}%` : '',
+      helperSuffix: submittedCount > 0 ? ' ของผู้เข้าสอบ' : '',
+      highlightColor: '#4f46e5',
       icon: CheckCircle2,
       iconBg: '#eef2ff',
       iconColor: '#4f46e5',
@@ -418,7 +426,7 @@ export default function TeacherDashboard({
       badgeColor: '#3730a3',
       accentBorder: '#4f46e5',
       activeBg: '#f5f7ff',
-      activeShadow: '0 8px 20px -6px rgba(79, 70, 229, 0.22)',
+      activeShadow: '0 8px 20px -6px rgba(79, 70, 229, 0.2)',
     },
   ];
 
@@ -427,10 +435,10 @@ export default function TeacherDashboard({
       sx={{
         maxWidth: 1480,
         mx: 'auto',
-        p: { xs: 2, sm: 3, lg: 3.5 },
+        p: { xs: 2, sm: 2.5, lg: 3 },
         display: 'flex',
         flexDirection: 'column',
-        gap: 3,
+        gap: 2.5,
       }}
     >
       {staleData && (
@@ -440,14 +448,14 @@ export default function TeacherDashboard({
         </MuiAlert>
       )}
 
-      {/* 1. VIBRANT HERO COMMAND BANNER (Inspired by Modern SaaS Reference) */}
+      {/* 1. VIBRANT HERO COMMAND BANNER */}
       <Paper
         elevation={0}
         sx={{
-          borderRadius: '20px',
+          borderRadius: '18px',
           border: '1px solid #dbe4f3',
           backgroundColor: '#ffffff',
-          boxShadow: '0 10px 30px -10px rgba(37, 99, 235, 0.16)',
+          boxShadow: '0 8px 24px -10px rgba(37, 99, 235, 0.14)',
           overflow: 'hidden',
         }}
       >
@@ -457,20 +465,21 @@ export default function TeacherDashboard({
             position: 'relative',
             background: 'linear-gradient(135deg, #2563eb 0%, #3b5bdb 52%, #4f46e5 100%)',
             color: '#ffffff',
-            p: { xs: 2.5, sm: 3.25 },
+            px: { xs: 2.5, sm: 3 },
+            py: { xs: 2.25, sm: 2.75 },
             display: 'flex',
             flexDirection: { xs: 'column', lg: 'row' },
             alignItems: { xs: 'stretch', lg: 'center' },
             justifyContent: 'space-between',
-            gap: 2.5,
+            gap: 2,
             overflow: 'hidden',
             '&::after': {
               content: '""',
               position: 'absolute',
-              top: '-40%',
-              right: '-6%',
-              width: 340,
-              height: 340,
+              top: '-45%',
+              right: '-5%',
+              width: 320,
+              height: 320,
               borderRadius: '50%',
               background: 'radial-gradient(circle, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0) 70%)',
               pointerEvents: 'none',
@@ -478,7 +487,7 @@ export default function TeacherDashboard({
           }}
         >
           <Box sx={{ minWidth: 0, flex: 1, position: 'relative', zIndex: 1 }}>
-            <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap sx={{ mb: 1.5 }}>
+            <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap sx={{ mb: 1 }}>
               <Chip
                 icon={
                   <Box
@@ -496,6 +505,7 @@ export default function TeacherDashboard({
                 label="กำลังคุมสอบสด"
                 size="small"
                 sx={{
+                  height: 26,
                   backgroundColor: 'rgba(255, 255, 255, 0.16)',
                   color: '#ffffff',
                   border: '1px solid rgba(255, 255, 255, 0.26)',
@@ -509,6 +519,7 @@ export default function TeacherDashboard({
                   label={`รหัสห้อง: ${currentRoom.roomCode}`}
                   size="small"
                   sx={{
+                    height: 26,
                     backgroundColor: 'rgba(15, 23, 42, 0.22)',
                     color: '#e0e7ff',
                     border: '1px solid rgba(255, 255, 255, 0.22)',
@@ -526,7 +537,7 @@ export default function TeacherDashboard({
               sx={{
                 fontWeight: 800,
                 color: '#ffffff',
-                fontSize: { xs: '1.35rem', sm: '1.75rem' },
+                fontSize: { xs: '1.3rem', sm: '1.65rem' },
                 lineHeight: 1.3,
                 letterSpacing: '-0.015em',
               }}
@@ -536,24 +547,24 @@ export default function TeacherDashboard({
             <Typography
               variant="body2"
               sx={{
-                color: 'rgba(224, 231, 255, 0.92)',
-                mt: 0.75,
-                fontSize: '0.88rem',
+                color: 'rgba(224, 231, 255, 0.9)',
+                mt: 0.5,
+                fontSize: '0.85rem',
               }}
             >
-              ติดตามสถานะผู้เข้าสอบแบบเรียลไทม์ ตรวจจับการหลุดเต็มจอ สลับแท็บ และการส่งข้อสอบอัตโนมัติทุก 5 วินาที
+              ติดตามสถานะผู้เข้าสอบแบบเรียลไทม์ ตรวจจับการหลุดเต็มจอ สลับแท็บ และการส่งข้อสอบอัตโนมัติ
             </Typography>
           </Box>
 
           {/* Frosted Glass Room Selector + Crisp White CTA */}
           <Stack
             direction={{ xs: 'column', sm: 'row' }}
-            spacing={1.5}
+            spacing={1.25}
             alignItems={{ xs: 'stretch', sm: 'flex-end' }}
             sx={{ flexShrink: 0, position: 'relative', zIndex: 1 }}
           >
             {rooms.length > 0 && (
-              <Box sx={{ minWidth: { xs: '100%', sm: 270 } }}>
+              <Box sx={{ minWidth: { xs: '100%', sm: 250 } }}>
                 <Typography
                   component="label"
                   htmlFor="dashboard-room-select"
@@ -562,8 +573,8 @@ export default function TeacherDashboard({
                     display: 'block',
                     color: 'rgba(224, 231, 255, 0.9)',
                     fontWeight: 600,
-                    mb: 0.5,
-                    fontSize: '0.76rem',
+                    mb: 0.4,
+                    fontSize: '0.74rem',
                   }}
                 >
                   เลือกห้องสอบ
@@ -575,10 +586,12 @@ export default function TeacherDashboard({
                   value={selectedRoomCode}
                   onChange={(e) => setSelectedRoomCode(e.target.value)}
                   sx={{
+                    height: 38,
                     backgroundColor: 'rgba(255, 255, 255, 0.14)',
                     color: '#ffffff',
                     fontWeight: 700,
-                    borderRadius: '12px',
+                    fontSize: '0.85rem',
+                    borderRadius: '10px',
                     backdropFilter: 'blur(8px)',
                     '& .MuiOutlinedInput-notchedOutline': {
                       borderColor: 'rgba(255, 255, 255, 0.28)',
@@ -610,16 +623,17 @@ export default function TeacherDashboard({
               startIcon={<PlusCircle className="w-4 h-4" aria-hidden="true" />}
               sx={{
                 whiteSpace: 'nowrap',
-                px: 2.5,
-                height: 40,
-                borderRadius: '12px',
+                px: 2.25,
+                height: 38,
+                minHeight: 38,
+                borderRadius: '10px',
                 backgroundColor: '#ffffff',
                 color: '#1d4ed8',
                 fontWeight: 800,
-                boxShadow: '0 4px 14px rgba(15, 23, 42, 0.15)',
+                boxShadow: '0 4px 14px rgba(15, 23, 42, 0.14)',
                 '&:hover': {
                   backgroundColor: '#eff6ff',
-                  boxShadow: '0 6px 18px rgba(15, 23, 42, 0.2)',
+                  boxShadow: '0 6px 18px rgba(15, 23, 42, 0.18)',
                 },
               }}
             >
@@ -628,44 +642,53 @@ export default function TeacherDashboard({
           </Stack>
         </Box>
 
-        {/* Bottom Attached Action & Credentials Bar */}
+        {/* Bottom Single-Row Credentials & Quick Actions Bar */}
         {currentRoom && (
           <Box
             sx={{
-              px: { xs: 2.5, sm: 3.25 },
-              py: 2,
+              px: { xs: 2, sm: 3 },
+              py: 1.5,
               backgroundColor: '#ffffff',
               display: 'flex',
-              flexDirection: { xs: 'column', xl: 'row' },
-              alignItems: { xs: 'stretch', xl: 'center' },
+              flexDirection: { xs: 'column', lg: 'row' },
+              alignItems: { xs: 'stretch', lg: 'center' },
               justifyContent: 'space-between',
-              gap: 2,
+              gap: 1.5,
             }}
           >
-            {/* Credentials Strip */}
-            <Stack
-              direction={{ xs: 'column', md: 'row' }}
-              spacing={1.5}
-              alignItems={{ xs: 'stretch', md: 'center' }}
-              sx={{ minWidth: 0 }}
+            {/* Left: Exit PIN + Exam URL */}
+            <Box
+              sx={{
+                display: 'flex',
+                flexDirection: { xs: 'column', sm: 'row' },
+                alignItems: { xs: 'stretch', sm: 'center' },
+                gap: 1.25,
+                minWidth: 0,
+                flex: 1,
+              }}
             >
-              {/* Exit PIN Box */}
+              {/* Exit PIN Box (Strict single-line) */}
               <Box
                 sx={{
                   display: 'inline-flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
-                  gap: 1.5,
-                  px: 1.75,
-                  py: 0.75,
-                  borderRadius: '12px',
+                  gap: 1,
+                  px: 1.5,
+                  py: 0.5,
+                  height: 38,
+                  borderRadius: '10px',
                   backgroundColor: '#fffbeb',
                   border: '1px solid #fcd34d',
+                  flexShrink: 0,
                 }}
               >
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, whiteSpace: 'nowrap' }}>
                   <KeyRound className="w-4 h-4 text-amber-600 shrink-0" aria-hidden="true" />
-                  <Typography variant="caption" sx={{ fontWeight: 700, color: '#92400e' }}>
+                  <Typography
+                    variant="caption"
+                    sx={{ fontWeight: 700, color: '#92400e', whiteSpace: 'nowrap' }}
+                  >
                     Exit PIN:
                   </Typography>
                   <Typography
@@ -673,9 +696,10 @@ export default function TeacherDashboard({
                     sx={{
                       fontFamily: 'monospace',
                       fontWeight: 900,
-                      fontSize: '1.05rem',
+                      fontSize: '0.98rem',
                       color: '#78350f',
-                      letterSpacing: 2,
+                      letterSpacing: 1.5,
+                      whiteSpace: 'nowrap',
                     }}
                   >
                     {showExitPin
@@ -684,20 +708,22 @@ export default function TeacherDashboard({
                   </Typography>
                 </Box>
 
-                <Stack direction="row" spacing={0.5}>
+                <Stack direction="row" spacing={0.25} sx={{ flexShrink: 0 }}>
                   <Tooltip title={showExitPin ? 'ซ่อนรหัส Exit PIN' : 'แสดงรหัส Exit PIN'} arrow>
                     <IconButton
                       size="small"
                       aria-label={showExitPin ? 'ซ่อนรหัส Exit PIN' : 'แสดงรหัส Exit PIN'}
                       onClick={() => setShowExitPin((visible) => !visible)}
                       sx={{
+                        minWidth: 28,
+                        minHeight: 28,
+                        p: 0.5,
                         color: '#92400e',
-                        backgroundColor: 'rgba(255, 255, 255, 0.85)',
-                        borderRadius: '8px',
-                        '&:hover': { backgroundColor: '#ffffff' },
+                        borderRadius: '7px',
+                        '&:hover': { backgroundColor: '#fef3c7' },
                       }}
                     >
-                      {showExitPin ? <Eye className="w-4 h-4" aria-hidden="true" /> : <EyeOff className="w-4 h-4" aria-hidden="true" />}
+                      {showExitPin ? <Eye className="w-3.5 h-3.5" aria-hidden="true" /> : <EyeOff className="w-3.5 h-3.5" aria-hidden="true" />}
                     </IconButton>
                   </Tooltip>
                   <Tooltip title={copiedPin ? 'คัดลอกแล้ว' : 'คัดลอกรหัส Exit PIN'} arrow>
@@ -706,13 +732,15 @@ export default function TeacherDashboard({
                       aria-label="คัดลอกรหัส Exit PIN"
                       onClick={handleCopyPin}
                       sx={{
+                        minWidth: 28,
+                        minHeight: 28,
+                        p: 0.5,
                         color: copiedPin ? '#059669' : '#92400e',
-                        backgroundColor: 'rgba(255, 255, 255, 0.85)',
-                        borderRadius: '8px',
-                        '&:hover': { backgroundColor: '#ffffff' },
+                        borderRadius: '7px',
+                        '&:hover': { backgroundColor: '#fef3c7' },
                       }}
                     >
-                      {copiedPin ? <Check className="w-4 h-4" aria-hidden="true" /> : <Copy className="w-4 h-4" aria-hidden="true" />}
+                      {copiedPin ? <Check className="w-3.5 h-3.5" aria-hidden="true" /> : <Copy className="w-3.5 h-3.5" aria-hidden="true" />}
                     </IconButton>
                   </Tooltip>
                 </Stack>
@@ -723,14 +751,16 @@ export default function TeacherDashboard({
                 sx={{
                   display: 'flex',
                   alignItems: 'center',
-                  gap: 1,
-                  px: 1.75,
-                  py: 0.75,
-                  borderRadius: '12px',
+                  gap: 0.75,
+                  px: 1.5,
+                  py: 0.5,
+                  height: 38,
+                  borderRadius: '10px',
                   backgroundColor: '#f8fafc',
                   border: '1px solid #cbd5e1',
                   minWidth: 0,
-                  maxWidth: { xs: '100%', md: 420 },
+                  flex: 1,
+                  maxWidth: { xs: '100%', lg: 340 },
                 }}
               >
                 <Link2 className="w-4 h-4 text-blue-600 shrink-0" aria-hidden="true" />
@@ -740,7 +770,7 @@ export default function TeacherDashboard({
                   title={currentRoom.examUrl || 'ยังไม่ได้ระบุลิงก์ข้อสอบ'}
                   sx={{
                     fontFamily: 'monospace',
-                    fontSize: '0.82rem',
+                    fontSize: '0.8rem',
                     color: '#1d4ed8',
                     fontWeight: 600,
                     flex: 1,
@@ -756,25 +786,39 @@ export default function TeacherDashboard({
                     onClick={handleCopyLink}
                     disabled={!currentRoom.examUrl}
                     sx={{
-                      color: copiedLink ? '#059669' : '#334155',
-                      borderRadius: '8px',
+                      minWidth: 28,
+                      minHeight: 28,
+                      p: 0.5,
+                      color: copiedLink ? '#059669' : '#475569',
+                      borderRadius: '7px',
                       '&:hover': { backgroundColor: '#e2e8f0' },
                     }}
                   >
-                    {copiedLink ? <Check className="w-4 h-4" aria-hidden="true" /> : <Copy className="w-4 h-4" aria-hidden="true" />}
+                    {copiedLink ? <Check className="w-3.5 h-3.5" aria-hidden="true" /> : <Copy className="w-3.5 h-3.5" aria-hidden="true" />}
                   </IconButton>
                 </Tooltip>
               </Box>
-            </Stack>
+            </Box>
 
-            {/* Quick Tool Buttons */}
-            <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap alignItems="center">
+            {/* Right: 4 Compact Quick Tool Buttons on One Row */}
+            <Stack
+              direction="row"
+              spacing={0.85}
+              flexWrap="wrap"
+              useFlexGap
+              alignItems="center"
+              sx={{ flexShrink: 0 }}
+            >
               <Button
                 variant="outlined"
                 size="small"
                 onClick={() => onOpenQR(currentRoom)}
                 startIcon={<QrCode className="w-4 h-4 text-blue-600" aria-hidden="true" />}
                 sx={{
+                  height: 36,
+                  minHeight: 36,
+                  px: 1.4,
+                  whiteSpace: 'nowrap',
                   borderColor: '#cbd5e1',
                   backgroundColor: '#ffffff',
                   color: '#0f172a',
@@ -790,6 +834,10 @@ export default function TeacherDashboard({
                 onClick={() => onOpenProjector(currentRoom)}
                 startIcon={<Tv className="w-4 h-4 text-indigo-600" aria-hidden="true" />}
                 sx={{
+                  height: 36,
+                  minHeight: 36,
+                  px: 1.4,
+                  whiteSpace: 'nowrap',
                   borderColor: '#cbd5e1',
                   backgroundColor: '#ffffff',
                   color: '#0f172a',
@@ -802,11 +850,14 @@ export default function TeacherDashboard({
               <ReportMenuButton
                 roomCode={currentRoom.roomCode}
                 sx={{
+                  height: 36,
+                  minHeight: 36,
+                  px: 1.4,
+                  whiteSpace: 'nowrap',
                   borderColor: '#cbd5e1',
                   backgroundColor: '#ffffff',
                   color: '#0f172a',
                   borderRadius: '10px',
-                  minHeight: 36,
                   '&:hover': { borderColor: '#2563eb', backgroundColor: '#eff6ff' },
                 }}
               />
@@ -823,6 +874,10 @@ export default function TeacherDashboard({
                   )
                 }
                 sx={{
+                  height: 36,
+                  minHeight: 36,
+                  px: 1.4,
+                  whiteSpace: 'nowrap',
                   borderRadius: '10px',
                   borderColor: soundEnabled ? '#93c5fd' : '#cbd5e1',
                   backgroundColor: soundEnabled ? '#eff6ff' : '#f8fafc',
@@ -847,26 +902,27 @@ export default function TeacherDashboard({
         sx={{
           display: 'grid',
           gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', lg: 'repeat(4, 1fr)' },
-          gap: 2.25,
+          gap: 2,
         }}
       >
         {kpiCards.map((card) => {
           const IconComp = card.icon;
-          const isSelected = statusFilter === card.id;
+          // Only highlight a card with a colored border when an explicit sub-filter is active
+          const isSelected = statusFilter !== 'ALL' && statusFilter === card.id;
           return (
             <ButtonBase
               key={card.id}
               component="button"
               type="button"
-              aria-pressed={isSelected}
+              aria-pressed={statusFilter === card.id}
               onClick={() => setStatusFilter(card.id)}
               sx={{
                 display: 'flex',
                 flexDirection: 'column',
                 alignItems: 'stretch',
                 justifyContent: 'space-between',
-                gap: 1.5,
-                p: 2.5,
+                gap: 1.25,
+                p: 2.25,
                 borderRadius: '16px',
                 textAlign: 'left',
                 backgroundColor: isSelected ? card.activeBg : '#ffffff',
@@ -886,20 +942,20 @@ export default function TeacherDashboard({
                 },
               }}
             >
-              {/* Top Row: Label + Tinted Icon Badge */}
+              {/* Top Row: Label + Tinted Square Icon Badge */}
               <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1.5 }}>
                 <Typography
                   variant="body2"
-                  sx={{ fontWeight: 700, color: '#475569', fontSize: '0.86rem', lineHeight: 1.35 }}
+                  sx={{ fontWeight: 700, color: '#475569', fontSize: '0.84rem', lineHeight: 1.3 }}
                 >
                   {card.label}
                 </Typography>
                 <Box
                   aria-hidden="true"
                   sx={{
-                    width: 40,
-                    height: 40,
-                    borderRadius: '12px',
+                    width: 38,
+                    height: 38,
+                    borderRadius: '11px',
                     backgroundColor: card.iconBg,
                     color: card.iconColor,
                     display: 'flex',
@@ -912,18 +968,18 @@ export default function TeacherDashboard({
                 </Box>
               </Box>
 
-              {/* Middle Row: Big Number + Unit + Status Pill */}
+              {/* Middle Row: Big Number + Unit + Inline Pill Badge */}
               {loading && students.length === 0 ? (
-                <Skeleton variant="text" width={96} height={42} sx={{ borderRadius: 1 }} />
+                <Skeleton variant="text" width={96} height={40} sx={{ borderRadius: 1 }} />
               ) : (
-                <Box sx={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 1, flexWrap: 'wrap' }}>
-                  <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 0.75 }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, flexWrap: 'wrap' }}>
+                  <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 0.6 }}>
                     <Typography
                       variant="h4"
                       sx={{
                         fontWeight: 800,
                         color: card.valueColor,
-                        fontSize: '2rem',
+                        fontSize: '1.95rem',
                         fontVariantNumeric: 'tabular-nums',
                         lineHeight: 1.1,
                         letterSpacing: '-0.02em',
@@ -931,17 +987,17 @@ export default function TeacherDashboard({
                     >
                       {card.count}
                     </Typography>
-                    <Typography component="span" sx={{ fontSize: '0.9rem', fontWeight: 700, color: '#64748b' }}>
+                    <Typography component="span" sx={{ fontSize: '0.85rem', fontWeight: 600, color: '#64748b' }}>
                       คน
                     </Typography>
                   </Box>
                   <Box
                     component="span"
                     sx={{
-                      px: 1.15,
-                      py: 0.3,
+                      px: 1,
+                      py: 0.25,
                       borderRadius: '999px',
-                      fontSize: '0.74rem',
+                      fontSize: '0.73rem',
                       fontWeight: 700,
                       backgroundColor: card.badgeBg,
                       color: card.badgeColor,
@@ -952,145 +1008,27 @@ export default function TeacherDashboard({
                 </Box>
               )}
 
-              {/* Bottom Helper Line */}
+              {/* Bottom Helper Line (Muted text + highlighted metric only) */}
               <Typography
                 variant="caption"
                 sx={{
-                  fontWeight: 600,
-                  color: card.helperColor,
+                  fontWeight: 500,
+                  color: '#64748b',
                   fontSize: '0.78rem',
                   lineHeight: 1.4,
                 }}
               >
-                {card.helper}
+                {card.helperPrefix}
+                {card.helperHighlight && (
+                  <Box component="span" sx={{ fontWeight: 700, color: card.highlightColor }}>
+                    {card.helperHighlight}
+                  </Box>
+                )}
+                {card.helperSuffix}
               </Typography>
             </ButtonBase>
           );
         })}
-      </Box>
-
-      {/* 2.5 COMPACT STATUS GUIDE STRIP */}
-      <Box
-        sx={{
-          p: 1.5,
-          borderRadius: '16px',
-          backgroundColor: '#eef2f9',
-          border: '1px solid #dde6f5',
-          display: 'grid',
-          gridTemplateColumns: { xs: '1fr', md: 'repeat(3, 1fr)' },
-          gap: 1.5,
-        }}
-      >
-        <Box
-          sx={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 1.5,
-            p: 1.5,
-            borderRadius: '12px',
-            backgroundColor: '#ffffff',
-            border: '1px solid #e2e8f0',
-          }}
-        >
-          <Box
-            aria-hidden="true"
-            sx={{
-              width: 34,
-              height: 34,
-              borderRadius: '10px',
-              backgroundColor: '#ecfdf5',
-              color: '#059669',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              flexShrink: 0,
-            }}
-          >
-            <CheckCircle className="w-4 h-4" />
-          </Box>
-          <Box sx={{ minWidth: 0 }}>
-            <Typography variant="caption" sx={{ fontWeight: 800, color: '#0f172a', display: 'block' }}>
-              สถานะปกติ (ในจอ)
-            </Typography>
-            <Typography variant="caption" sx={{ color: '#059669', fontWeight: 600, fontSize: '0.75rem' }}>
-              อยู่ในโหมดเต็มจอปกติ ไม่พบการสลับแท็บ
-            </Typography>
-          </Box>
-        </Box>
-
-        <Box
-          sx={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 1.5,
-            p: 1.5,
-            borderRadius: '12px',
-            backgroundColor: '#ffffff',
-            border: '1px solid #e2e8f0',
-          }}
-        >
-          <Box
-            aria-hidden="true"
-            sx={{
-              width: 34,
-              height: 34,
-              borderRadius: '10px',
-              backgroundColor: '#fef2f2',
-              color: '#dc2626',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              flexShrink: 0,
-            }}
-          >
-            <AlertTriangle className="w-4 h-4" />
-          </Box>
-          <Box sx={{ minWidth: 0 }}>
-            <Typography variant="caption" sx={{ fontWeight: 800, color: '#0f172a', display: 'block' }}>
-              หลุดจอ / สลับแท็บ
-            </Typography>
-            <Typography variant="caption" sx={{ color: '#dc2626', fontWeight: 600, fontSize: '0.75rem' }}>
-              แจ้งเตือนทันทีพร้อมบันทึกในเหตุการณ์สดด้านล่าง
-            </Typography>
-          </Box>
-        </Box>
-
-        <Box
-          sx={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 1.5,
-            p: 1.5,
-            borderRadius: '12px',
-            backgroundColor: '#ffffff',
-            border: '1px solid #e2e8f0',
-          }}
-        >
-          <Box
-            aria-hidden="true"
-            sx={{
-              width: 34,
-              height: 34,
-              borderRadius: '10px',
-              backgroundColor: '#eef2ff',
-              color: '#4f46e5',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              flexShrink: 0,
-            }}
-          >
-            <CheckCircle2 className="w-4 h-4" />
-          </Box>
-          <Box sx={{ minWidth: 0 }}>
-            <Typography variant="caption" sx={{ fontWeight: 800, color: '#0f172a', display: 'block' }}>
-              ส่งข้อสอบเรียบร้อย
-            </Typography>
-            <Typography variant="caption" sx={{ color: '#4f46e5', fontWeight: 600, fontSize: '0.75rem' }}>
-              ส่งคำตอบแล้ว · คลิกการ์ดด้านบนเพื่อกรองรายชื่อได้
-            </Typography>
-          </Box>
-        </Box>
       </Box>
 
       {/* 3. FULL-WIDTH STACKED SECTIONS: STUDENT TABLE THEN LIVE AUDIT LOG (NO SIDE COLUMN SPLIT) */}
@@ -1098,7 +1036,7 @@ export default function TeacherDashboard({
         sx={{
           display: 'flex',
           flexDirection: 'column',
-          gap: 3,
+          gap: 2.5,
         }}
       >
         {/* Primary: Full-width Students Monitoring Table */}
@@ -1516,29 +1454,36 @@ export default function TeacherDashboard({
             )}
           </Box>
 
-          {/* PAGINATION TOOLBAR */}
-          {totalFilteredStudents > 0 && (
-            <Box
-              sx={{
-                p: 2,
-                px: 2.5,
-                backgroundColor: '#ffffff',
-                borderTop: '1px solid #e2e8f0',
-                display: 'flex',
-                flexDirection: { xs: 'column', sm: 'row' },
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                gap: 1.5,
-              }}
-            >
-              <Typography variant="body2" sx={{ color: 'text.secondary', fontWeight: 600 }}>
-                แสดง {totalFilteredStudents === 0 ? 0 : (currentPage - 1) * studentLimit + 1}–
-                {isAllStudents ? totalFilteredStudents : Math.min(currentPage * studentLimit, totalFilteredStudents)} จากทั้งหมด{' '}
-                <strong style={{ color: '#0f172a' }}>{totalFilteredStudents}</strong> คน
+          {/* COMBINED PAGINATION & LIVE STATUS FOOTER */}
+          <Box
+            sx={{
+              px: 2.5,
+              py: 1.5,
+              backgroundColor: '#f8fafc',
+              borderTop: '1px solid #e2e8f0',
+              display: 'flex',
+              flexDirection: { xs: 'column', sm: 'row' },
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 1.5,
+            }}
+          >
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap' }}>
+              {totalFilteredStudents > 0 && (
+                <Typography variant="body2" sx={{ color: 'text.secondary', fontWeight: 600, fontSize: '0.84rem' }}>
+                  แสดง {(currentPage - 1) * studentLimit + 1}–
+                  {isAllStudents ? totalFilteredStudents : Math.min(currentPage * studentLimit, totalFilteredStudents)} จากทั้งหมด{' '}
+                  <strong style={{ color: '#0f172a' }}>{totalFilteredStudents}</strong> คน
+                </Typography>
+              )}
+              <Typography variant="caption" sx={{ color: '#64748b', fontFamily: 'monospace', fontWeight: 600 }}>
+                • อัปเดตอัตโนมัติทุก 5 วิ (ล่าสุด {lastRefreshed.toLocaleTimeString('th-TH')})
               </Typography>
+            </Box>
 
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap', justifyContent: 'center' }}>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+            {totalFilteredStudents > 0 && (
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap', justifyContent: 'center' }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
                   <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 700 }}>
                     แสดงทีละ:
                   </Typography>
@@ -1547,7 +1492,7 @@ export default function TeacherDashboard({
                     value={pageSize}
                     onChange={(e) => setPageSize(e.target.value)}
                     inputProps={{ 'aria-label': 'จำนวนรายการต่อหน้า' }}
-                    sx={{ height: 36, fontSize: '0.85rem', fontWeight: 700, borderRadius: 2 }}
+                    sx={{ height: 32, fontSize: '0.82rem', fontWeight: 700, borderRadius: '8px', backgroundColor: '#ffffff' }}
                   >
                     <MenuItem value={25}>25 คน</MenuItem>
                     <MenuItem value={50}>50 คน</MenuItem>
@@ -1557,13 +1502,14 @@ export default function TeacherDashboard({
                 </Box>
 
                 {!isAllStudents && totalStudentPages > 1 && (
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
                     <Button
                       size="small"
                       variant="outlined"
                       disabled={currentPage === 1}
                       onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                       startIcon={<ChevronLeft className="w-4 h-4" aria-hidden="true" />}
+                      sx={{ minHeight: 32, py: 0.25, borderRadius: '8px', backgroundColor: '#ffffff' }}
                     >
                       ก่อนหน้า
                     </Button>
@@ -1571,13 +1517,13 @@ export default function TeacherDashboard({
                     <Box
                       aria-live="polite"
                       sx={{
-                        px: 1.5,
-                        py: 0.75,
-                        borderRadius: 2,
-                        backgroundColor: '#f1f5f9',
+                        px: 1.25,
+                        py: 0.5,
+                        borderRadius: '8px',
+                        backgroundColor: '#e2e8f0',
                         color: '#0f172a',
                         fontWeight: 800,
-                        fontSize: '0.85rem',
+                        fontSize: '0.82rem',
                         fontFamily: 'monospace',
                       }}
                     >
@@ -1590,35 +1536,14 @@ export default function TeacherDashboard({
                       disabled={currentPage === totalStudentPages}
                       onClick={() => setCurrentPage((p) => Math.min(totalStudentPages, p + 1))}
                       endIcon={<ChevronRight className="w-4 h-4" aria-hidden="true" />}
+                      sx={{ minHeight: 32, py: 0.25, borderRadius: '8px', backgroundColor: '#ffffff' }}
                     >
                       ถัดไป
                     </Button>
                   </Box>
                 )}
               </Box>
-            </Box>
-          )}
-
-          {/* Footer Status */}
-          <Box
-            sx={{
-              px: 2.5,
-              py: 1.5,
-              backgroundColor: '#f8fafc',
-              borderTop: '1px solid #e2e8f0',
-              display: 'flex',
-              flexWrap: 'wrap',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              gap: 1,
-            }}
-          >
-            <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 600 }}>
-              อัปเดตสถานะอัตโนมัติทุก 5 วินาที
-            </Typography>
-            <Typography variant="caption" sx={{ color: 'text.secondary', fontFamily: 'monospace', fontWeight: 600 }}>
-              อัปเดตล่าสุด: {lastRefreshed.toLocaleTimeString('th-TH')}
-            </Typography>
+            )}
           </Box>
         </Paper>
 
